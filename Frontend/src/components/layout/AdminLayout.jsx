@@ -1,9 +1,9 @@
 // Job: Admin portal dashboard layout wrapper delegating to atomic DashboardLayout
 import { useState } from "react";
 import Sidebar from "../organisms/Sidebar";
-import Header from "../organisms/Header";
+import Header from "../Organisms/Header";
 
-export default function AdminLayout({ children, className = "" }) {
+export default function AdminLayout({ children, title="", subtitle="", className = "" }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
 

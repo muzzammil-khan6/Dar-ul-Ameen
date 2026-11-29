@@ -1,7 +1,7 @@
 // Job: Student portal dashboard layout wrapper delegating to atomic DashboardLayout
 import { useState } from "react";
 import Sidebar from "../organisms/Sidebar";
-import Header from "../organisms/Header";
+import Header from "../Organisms/Header";
 
 export default function StudentLayout({ children, title, subtitle }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -23,7 +23,7 @@ export default function StudentLayout({ children, title, subtitle }) {
           role={"student"}
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
         />
-        <main className={`flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto ${className}`}>
+        <main className={`flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto`}>
           {children}
         </main>
       </div>

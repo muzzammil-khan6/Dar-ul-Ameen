@@ -2,6 +2,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import Logo from "../Logo";
 import {
   LayoutDashboard,
@@ -18,12 +19,20 @@ import {
   X,
 } from "lucide-react";
 
+const languages = [
+  { code: "en", label: "English" },
+  { code: "ar", label: "العربية" },
+  { code: "ur", label: "اردو" },
+  { code: "hi", label: "हिन्दी" },
+];
+
 export default function Sidebar({
   role = "student",
   isOpen = false,
   onClose,
   className = "",
 }) {
+  const { t, i18n } = useTranslation();
   const location = useLocation();
   const chats = useSelector((state) => state.chat?.chats || []);
   const unreadMessages = Array.isArray(chats)
@@ -142,6 +151,22 @@ export default function Sidebar({
               );
             })}
           </nav>
+          {/* Language Switcher in Mobile */}
+            <div className="lg:hidden flex items-center justify-around py-2 border-b border-border/50">
+              {languages.map((l) => (
+                <button
+                  key={l.code}
+                  onClick={() => handleLanguageChange(l.code)}
+                  className={`px-2 py-1 text-xs rounded transition-colors ${
+                    i18n.language === l.code
+                      ? "bg-primary text-white font-semibold"
+                      : "text-muted hover:text-charcoal"
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
         </div>
 
         {/* Footer info */}

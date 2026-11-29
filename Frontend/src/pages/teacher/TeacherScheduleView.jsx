@@ -357,14 +357,11 @@ export default function TeacherScheduleView() {
   };
 
   return (
-    <TeacherLayout
-        title={t("Teacher Schedule & Subject Cards") || "My 1v1 Classes"}
-        subtitle={t("Configure your subjects, hourly rates, working days, and time slots.")}
-      >
+    <TeacherLayout>
       <div className="space-y-6">
         {/* Top Header */}
-        <div className="flex flex-col sm:hidden sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-border">
-          <div className="sm:hidden">
+        <div className="flex flex-col items-start justify-between gap-4 pb-4 border-b border-border">
+          <div>
             <h2 className="flex items-center gap-2 text-xl font-black text-slate-900 tracking-tight">
               <Calendar className="w-6 h-6 text-primary" />
               Teacher Schedule & Subject Cards

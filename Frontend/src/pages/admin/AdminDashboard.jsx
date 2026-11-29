@@ -64,7 +64,7 @@ export default function AdminDashboard() {
         />
         ) : (            
             <div className="space-y-8">
-                           <div>
+              <div>
                 <h1 className="block text-base font-bold text-charcoal leading-tight">
                   {t("admin.dashboardTitle")}
                 </h1>
@@ -72,7 +72,6 @@ export default function AdminDashboard() {
                   {"Overview of platform users, teachers, bookings, and financial performance"}
                 </p>
               </div>
-
           {/* Key Metrics Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             <Card className="p-5 flex items-center gap-4">

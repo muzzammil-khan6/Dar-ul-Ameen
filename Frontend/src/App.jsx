@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-d
 import { useDispatch, useSelector } from "react-redux";
 import RealtimeManager from "./utils/RealtimeManager";
 import Navbar from "./components/layout/Navbar";
+import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
 import PageSkeleton from "./components/molecules/PageSkeleton";
@@ -144,7 +145,7 @@ export default function App() {
       <Router>
         <RealtimeManager />
         <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
-          <Navbar />
+          {!isAuthenticated && <Header />}
           <div className="flex-1">
             <Suspense fallback={<PageSkeleton />}>
               <Routes>

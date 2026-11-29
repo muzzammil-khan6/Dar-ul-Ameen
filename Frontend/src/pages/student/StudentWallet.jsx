@@ -145,11 +145,19 @@ export default function StudentWallet() {
   const topups = wallet?.topups || [];
 
   return (
-    <StudentLayout
-      title="My Student Wallet"
-      subtitle="Manage your balance, add funds via JazzCash / Easypaisa, and pay for bookings seamlessly"
-    >
-      <div className="space-y-6">
+    <StudentLayout>
+          <div className="space-y-6">
+          <div className="flex flex-col items-start justify-between gap-4 pb-4 border-b border-border">
+              <div>
+                <h2 className="flex items-center gap-2 text-xl font-black text-slate-900 tracking-tight">
+                  {t("My Student Wallet")}
+                </h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  {"Manage your balance, add funds via JazzCash / Easypaisa, and pay for bookings seamlessly"}
+                </p>
+              </div>
+            </div> 
+        
         {/* Wallet Overview Component */}
         <WalletCard
           balance={balance}

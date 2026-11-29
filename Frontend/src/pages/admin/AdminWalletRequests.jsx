@@ -98,7 +98,7 @@ export default function AdminWalletRequests() {
                 <p className="text-[11px] text-muted block">
                   {"Review proof screenshots, verify JazzCash / Easypaisa transaction IDs, and credit student balances"}
                 </p>
-        </div>
+              </div> 
         {/* Status Filters */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
           {STATUSES.map((st) => (

@@ -67,8 +67,8 @@ export default function AdminTeachers() {
         />
       ) : (
             <Card className="p-6">
-              <div>
-                <h1 className="block text-base font-bold text-charcoal leading-tight">
+              <div className="mb-4">
+                <h1 className="sm:block text-base font-bold text-charcoal leading-tight">
                   {t("admin.teachersManagement")}
                 </h1>
                 <p className="text-[11px] text-muted block">

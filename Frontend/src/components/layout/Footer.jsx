@@ -16,7 +16,11 @@ function Footer() {
   const location = useLocation();
   const { i18n } = useTranslation();
   const { user } = useSelector((state) => state.auth || {});
-
+  const storedAccessToken =
+    typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+  const storedRefreshToken =
+    typeof window !== "undefined" ? localStorage.getItem("refreshToken") : null;
+  
   // Do not show footer on authenticated portal screens
   const isPortalRoute =
     location.pathname.startsWith("/student") ||
@@ -24,9 +28,9 @@ function Footer() {
     location.pathname.startsWith("/admin") ||
     location.pathname.startsWith("/chat");
 
-  if (user && isPortalRoute) {
-    return null;
-  }
+    const isAuthenticated = Boolean(
+    user && (storedAccessToken || storedRefreshToken),
+  );
 
   const toggleLanguage = () => {
     const nextLang = i18n.language === "ur" ? "en" : "ur";
@@ -34,28 +38,29 @@ function Footer() {
   };
 
   return (
-    <footer className="bg-primary text-white select-none pt-4 pb-8">
+    <footer className="bg-primary text-white select-none py-8 lg:pt-12">
       <div className="max-w-7xl mx-auto px-4">
         {/* Main 5-column Footer Grid matching Reference */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:py-8 lg:grid-cols-2 gap-8 lg:gap-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-8 ">
           {/* Column 1: Brand (456fr equivalent) */}
-          <div className="sm:col-span-2 flex flex-row justify-start items-center gap-12 lg:gap-0 h-16">
+          <div className="sm:col-span-2 lg:col-span-4 flex flex-row justify-start items-center gap-[6%] sm:gap-[26%] md:gap-[31%] lg:gap-28 h-16 lg:h-0 lg:pb-8">
               <Link to="/" className="flex items-center shrink-0">
                 <div className="overflow-hidden items-center mb-3">
                   <Logo variant="horizontal" className="h-20 mt-2 w-48" />
               </div>             
               </Link>
-            <p className="text-base text-white/70 leading-relaxed max-w-sm">
-              Thoughtful learning for children.
-              <br />
-              Reassuring support for families.
+            <p className="text-base text-white/70 leading-relaxed">
+              {"Thoughtful learning for children. "}
+              <br className="lg:hidden"/>
+              {"Reassuring support for families."}
             </p> 
           </div>
           {/* Column 2: Languages (224fr equivalent) */}
-            <div className="px-8 flex flex-col items-start justify-around">
+            <div className="px-8 flex flex-col gap-4">
               <p className="text-base font-semibold text-white">
               Languages
-              </p> 
+            </p> 
+            <div className="flex flex-col gap-3">
               {languages.map((l) => (
                 <button
                   key={l.code}
@@ -70,7 +75,9 @@ function Footer() {
                 </button>
               ))}
             </div>
+          </div>
           {/* Column 3: Explore (224fr equivalent) */}
+          {!isAuthenticated && 
           <div className="px-8 flex flex-col gap-4">
             <h4 className="text-base font-semibold text-white">
               Explore
@@ -102,7 +109,7 @@ function Footer() {
               </a>
             </div>
           </div>
-
+}
           {/* Column 4: Learning (224fr equivalent) */}
           <div className="px-8 flex flex-col gap-4">
             <h4 className="text-base font-semibold text-white">
@@ -159,7 +166,7 @@ function Footer() {
         </div>
 
         {/* Bottom Legal Bar matching Reference */}
-        <div className="mt-10 px-8 pt-10 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 text-sm text-white/70">
+        <div className="mt-8 px-8 pt-7 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 text-sm text-white/70">
           <p className="flex-1">
             © 2026 Darulameen. All rights reserved.
           </p>

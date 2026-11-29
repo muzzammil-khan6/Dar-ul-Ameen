@@ -112,11 +112,18 @@ export default function TeacherWallet() {
   };
 
   return (
-    <TeacherLayout
-      title={t("teacher.walletTitle") || "Earnings & Wallet"}
-      subtitle="View your lesson revenues, track commission splits, and request payouts"
-    >
+    <TeacherLayout>
       <div className="space-y-6">
+      <div className="flex flex-col items-start justify-between gap-4 pb-4 border-b border-border">
+          <div>
+            <h2 className="flex items-center gap-2 text-xl font-black text-slate-900 tracking-tight">
+              {t("teacher.walletTitle") || "Earnings & Wallet"}
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              {"View your lesson revenues, track commission splits, and request payouts"}
+            </p>
+          </div>
+        </div> 
         {/* Pending Approval Warning */}
         {isPendingApproval && (
           <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-3">

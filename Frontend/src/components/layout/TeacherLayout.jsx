@@ -1,7 +1,7 @@
 // Job: Teacher portal dashboard layout wrapper delegating to atomic DashboardLayout
 import { useState } from "react";
 import Sidebar from "../organisms/Sidebar";
-import Header from "../organisms/Header";
+import Header from "../Organisms/Header";
 
 
 export default function TeacherLayout({ children, title="", subtitle="", className = "" }) {

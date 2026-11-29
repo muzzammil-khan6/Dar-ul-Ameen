@@ -2,12 +2,26 @@ import React, { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
+import Logo from "../Logo";
+import Avatar from "../atoms/Avatar";
+import PriceText from "../atoms/PriceText";
+import IconButton from "../atoms/IconButton";
 import {
+  logoutUser,
+  logoutAllDevices,
+  changeActiveRole,
+} from "../../store/slices/authSlice";
+import {
+  LogOut,
+  MessageSquare,
+  Wallet,
+  RefreshCw,
+  Check,
   Menu,
   X,
 } from "lucide-react";
 import Button from "../common/Button";
-import Logo from "../Logo";
+import NotificationBell from "../common/NotificationBell";
 
 const languages = [
   { code: "en", label: "English" },
@@ -73,15 +87,6 @@ export default function Navbar() {
 
   const isHomePage = location.pathname === "/";
 
-  const getDashboardPath = () => {
-    if (!user) return "/";
-    const role =
-      activeRole || (Array.isArray(user.role) ? user.role[0] : user.role);
-    if (role === "teacher") return "/teacher/dashboard";
-    if (role === "admin") return "/admin/dashboard";
-    return "/student/dashboard";
-  };
-
   return (
     <header className="sticky top-0 z-50 w-full bg-ivory border-b border-border shadow-xs">
       <div className="max-w-7xl  px-4 sm:px-6">
@@ -89,7 +94,6 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* LEFT AREA: Dropdown Button + Logo  */}
           <div className="flex items-center gap-4 lg:gap-6">
-            {/* Mobile menu toggle */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -133,7 +137,7 @@ export default function Navbar() {
 
           {/* RIGHT AREA: Language Switcher + User Area */}
           <div className="flex items-center gap-3">
-                        {/* Desktop Navigation Links */}
+            {/* Desktop Navigation Links */}
             {isHomePage && (
               <Link to="/teachers">
                 <Button variant="cta" size="sm" className="hidden sm:flex">

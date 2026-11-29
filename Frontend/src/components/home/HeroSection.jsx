@@ -44,7 +44,7 @@ export default function HeroSection({ onOpenIntroModal }) {
             >
               Book an Introductory Class
             </Button>
-            </Link>  
+            </Link> 
            
 
             <a href="#programs" className="w-full sm:w-auto">
