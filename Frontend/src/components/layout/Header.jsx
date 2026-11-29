@@ -31,10 +31,8 @@ const languages = [
   { code: "hi", label: "हिन्दी" },
 ];
 
-const Header = () => {
+const Header = ({menuOpen , setMenuOpen }) => {
   const [profileOpen, setProfileOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const profileDropdownRef = useRef(null);
 
   useEffect(() => {
@@ -124,7 +122,7 @@ const Header = () => {
 
   return (   
     <div className="bg-ivory font-sans text-charcoal flex-1 min-w-0 flex flex-col">  
-    <header className="sticky top-0 z-50 w-full border-b border-border shadow-xs">     
+    <header className="sticky top-0 z-40 w-full border-b border-border shadow-xs">     
       <div className="max-w-7xl  px-4 sm:px-6">
         {/* TOP AREA */}
         <div className="flex items-center justify-between h-16"> 
@@ -133,7 +131,7 @@ const Header = () => {
             <button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              className={`${!isAuthenticated && isHomePage && "lg:hidden"} ${!isAuthenticated && !isHomePage && "sm:hidden"} p-2 rounded-lg text-charcoal hover:bg-sage/50`}
+              className={`${!isAuthenticated && isHomePage && "lg:hidden"} ${!isAuthenticated && !isHomePage && "sm:hidden"} ${isAuthenticated && menuOpen && "hidden"} p-2 rounded-lg text-charcoal hover:bg-sage/50`}
             >
           {menuOpen ? (
             <X className="w-5 h-5" />

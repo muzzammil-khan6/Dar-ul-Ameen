@@ -12,7 +12,6 @@ import {
   Sparkles,
   ArrowRight,
 } from "lucide-react";
-import StudentLayout from "../../components/layout/StudentLayout";
 import TwoColumnLayout from "../../components/templates/TwoColumnLayout";
 import InviteCard from "../../components/organisms/InviteCard";
 import InviteModal from "../../components/organisms/InviteModal";
@@ -74,13 +73,13 @@ export default function StudentDashboard() {
     dispatch(fetchSuggestions());
   };
 
-  if (isLoading && !dashboard) {
-    return (
-      <StudentLayout>
-        <Loader text="Loading your dashboard..." className="py-24" />
-      </StudentLayout>
-    );
-  }
+  // if (isLoading && !dashboard) {
+  //   return (
+  //     <StudentLayout>
+  //       <Loader text="Loading your dashboard..." className="py-24" />
+  //     </StudentLayout>
+  //   );
+  // }
 
   const stats = dashboard?.stats || {
     totalBookings: 0,
@@ -91,7 +90,7 @@ export default function StudentDashboard() {
   const recentBookings = dashboard?.recentBookings || [];
 
   return (
-    <StudentLayout>
+    <>
       <div className="space-y-8">
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
@@ -271,6 +270,6 @@ export default function StudentDashboard() {
       </div>
 
       <InviteModal isOpen={showInviteModal} onClose={() => setShowInviteModal(false)} />
-    </StudentLayout>
+    </>
   );
 }

@@ -2,7 +2,6 @@ import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { DollarSign, CreditCard } from "lucide-react";
-import AdminLayout from "../../components/layout/AdminLayout";
 import Card from "../../components/common/Card";
 import LoadingState from "../../components/common/LoadingState";
 import EmptyState from "../../components/common/EmptyState";
@@ -25,7 +24,7 @@ export default function AdminPayments() {
   const totalTeacherShare = payments.reduce((acc, p) => acc + (p.teacherShare || 0), 0);
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
               <div>
                 <h1 className="block text-base font-bold text-charcoal leading-tight">
@@ -149,6 +148,6 @@ export default function AdminPayments() {
           </Card>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

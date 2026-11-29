@@ -11,7 +11,6 @@ import {
   Clock,
   ArrowRight,
 } from "lucide-react";
-import AdminLayout from "../../components/layout/AdminLayout";
 import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
 import LoadingState from "../../components/common/LoadingState";
@@ -54,7 +53,7 @@ export default function AdminDashboard() {
   );
 
   return (
-    <AdminLayout>
+    <>
       {isLoading && !dashboard ? (
         <LoadingState message="Loading platform overview..." />
       ) : isError ? (
@@ -236,6 +235,6 @@ export default function AdminDashboard() {
           </Card>
         </div>
       )}
-    </AdminLayout>
+    </>
   );
 }

@@ -16,7 +16,6 @@ import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
 import Modal from "../../components/common/Modal";
 import Input from "../../components/common/Input";
-import StudentLayout from "../../components/layout/StudentLayout";
 import {
   updateProfile,
   changeActiveRole,
@@ -65,7 +64,7 @@ export default function StudentProfile() {
   };
 
   return (
-    <StudentLayout>
+    <>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-slate-900">
@@ -275,6 +274,6 @@ export default function StudentProfile() {
           </div>
         </form>
       </Modal>
-    </StudentLayout>
+    </>
   );
 }

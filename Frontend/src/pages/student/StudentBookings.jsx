@@ -4,7 +4,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { BookOpen, Sparkles, Wallet, Plus } from "lucide-react";
-import StudentLayout from "../../components/layout/StudentLayout";
 import BookingListLayout from "../../components/templates/BookingListLayout";
 import BookingCard from "../../components/organisms/BookingCard";
 import TrialCard from "../../components/organisms/TrialCard";
@@ -269,10 +268,7 @@ export default function StudentBookings() {
   const walletBalance = wallet?.balance ?? 0;
 
   return (
-      <StudentLayout
-        title={t("student.bookingsTitle") || "My 1v1 Classes"}
-        subtitle={t("View your trial classes, monthly packages, live countdowns, and join sessions")}
-      >
+      <>
       <BookingListLayout
         title={t("student.bookingsTitle") || "My 1v1 Classes"}
         subtitle="View your trial classes, monthly packages, live countdowns, and join sessions"
@@ -414,6 +410,6 @@ export default function StudentBookings() {
         isLoading={isPaying}
         error={payError}
       />
-    </StudentLayout>
+    </>
   );
 }

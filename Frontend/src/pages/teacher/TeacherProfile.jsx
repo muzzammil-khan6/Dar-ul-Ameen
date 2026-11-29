@@ -11,7 +11,6 @@ import {
   Calendar,
   AlertCircle,
 } from "lucide-react";
-import TeacherLayout from "../../components/layout/TeacherLayout";
 import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
 import Modal from "../../components/common/Modal";
@@ -47,7 +46,7 @@ export default function TeacherProfile() {
   };
 
   return (
-    <TeacherLayout>
+    <>
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
@@ -238,6 +237,6 @@ export default function TeacherProfile() {
           </div>
         </form>
       </Modal>
-    </TeacherLayout>
+    </>
   );
 }

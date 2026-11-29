@@ -28,7 +28,7 @@ const languages = [
 
 export default function Sidebar({
   role = "student",
-  isOpen = false,
+  isOpen,
   onClose,
   className = "",
 }) {
@@ -83,7 +83,7 @@ export default function Sidebar({
 
       {/* Sidebar: sticky on desktop (>=1024px), fixed drawer on mobile (<1024px) */}
       <aside
-        className={`fixed top-0 left-0 h-screen w-[260px] shrink-0 bg-white border-r border-border z-50  flex flex-col justify-between transition-transform duration-200 ease-in-out select-none ${
+        className={`fixed top-0 left-0 h-screen w-64 shrink-0 bg-white border-r border-border z-50  flex flex-col justify-between transition-transform duration-200 ease-in-out select-none ${
           isOpen ? "translate-x-0 lg:sticky md:sticky" : "-translate-x-full"
         } ${className}`}
       >

@@ -12,7 +12,6 @@ import {
   AlertTriangle,
   Sparkles,
 } from "lucide-react";
-import TeacherLayout from "../../components/layout/TeacherLayout";
 import TwoColumnLayout from "../../components/templates/TwoColumnLayout";
 import InviteCard from "../../components/organisms/InviteCard";
 import InviteModal from "../../components/organisms/InviteModal";
@@ -77,37 +76,37 @@ export default function TeacherDashboard() {
     dispatch(fetchSuggestions());
   };
 
-  if (isPendingApproval) {
-    return (
-      <TeacherLayout>
-        <EmptyState
-          icon={AlertTriangle}
-          title={t("approval.pendingTitle") || "Profile Under Review"}
-          description={
-            pendingApprovalMessage ||
-            t("approval.pendingMessage") ||
-            "Your teacher profile is currently pending admin verification."
-          }
-          actionLabel="Check Application Status"
-          onAction={() => navigate("/teacher/pending-approval")}
-        />
-      </TeacherLayout>
-    );
-  }
+  // if (isPendingApproval) {
+  //   return (
+  //     <TeacherLayout>
+  //       <EmptyState
+  //         icon={AlertTriangle}
+  //         title={t("approval.pendingTitle") || "Profile Under Review"}
+  //         description={
+  //           pendingApprovalMessage ||
+  //           t("approval.pendingMessage") ||
+  //           "Your teacher profile is currently pending admin verification."
+  //         }
+  //         actionLabel="Check Application Status"
+  //         onAction={() => navigate("/teacher/pending-approval")}
+  //       />
+  //     </TeacherLayout>
+  //   );
+  // }
 
-  if (isLoading && !dashboard) {
-    return (
-      <TeacherLayout>
-        <Loader text="Loading teacher dashboard..." className="py-24" />
-      </TeacherLayout>
-    );
-  }
+  // if (isLoading && !dashboard) {
+  //   return (
+  //     <TeacherLayout>
+  //       <Loader text="Loading teacher dashboard..." className="py-24" />
+  //     </TeacherLayout>
+  //   );
+  // }
 
   const upcomingClasses = dashboard?.upcomingClasses || [];
   const recentBookings = (dashboard?.recentBookings || []).filter((b) => b.status !== "cancelled");
 
   return (
-    <TeacherLayout>
+    <>
       <div className="space-y-6">
         <div className="pb-4 border-b border-slate-200">
           <h1 className="text-2xl font-bold text-slate-900">
@@ -309,6 +308,6 @@ export default function TeacherDashboard() {
       </div>
 
       <InviteModal isOpen={showInviteModal} onClose={() => setShowInviteModal(false)} />
-    </TeacherLayout>
+    </>
   );
 }

@@ -2,7 +2,6 @@ import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Star, AlertTriangle, MessageSquare } from "lucide-react";
-import TeacherLayout from "../../components/layout/TeacherLayout";
 import Card from "../../components/common/Card";
 import LoadingState from "../../components/common/LoadingState";
 import EmptyState from "../../components/common/EmptyState";
@@ -31,7 +30,7 @@ export default function TeacherReviews() {
   const totalReviews = reviewsData?.totalReviews || 0;
 
   return (
-    <TeacherLayout>
+    <>
       <div className="space-y-6">
         <div className="pb-4 border-b border-slate-200">
           <h1 className="text-2xl font-bold text-slate-900">
@@ -144,6 +143,6 @@ export default function TeacherReviews() {
           </div>
         )}
       </div>
-    </TeacherLayout>
+    </>
   );
 }

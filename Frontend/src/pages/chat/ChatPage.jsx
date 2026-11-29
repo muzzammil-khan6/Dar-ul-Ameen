@@ -1,5 +1,5 @@
 // Job: 1v1 Chat page coordinating socket events, chat/friend state, and rendering ChatLayout with ChatSidebar and ChatWindow
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
@@ -26,9 +26,6 @@ import ChatSidebar from "../../components/organisms/ChatSidebar";
 import ChatWindow from "../../components/organisms/ChatWindow";
 import InviteModal from "../../components/organisms/InviteModal";
 import { getSocket } from "../../services/socket.service";
-import StudentLayout from "../../components/layout/StudentLayout";
-import TeacherLayout from "../../components/layout/TeacherLayout";
-import AdminLayout from "../../components/layout/AdminLayout";
 
 export default function ChatPage() {
   const dispatch = useDispatch();
@@ -38,7 +35,7 @@ export default function ChatPage() {
 
   const { user, activeRole } = useSelector((state) => state.auth || {});
   const currentRole = activeRole || (Array.isArray(user?.role) ? user.role[0] : user?.role) || "student";
-  const LayoutWrapper = currentRole === "teacher" ? TeacherLayout : currentRole === "admin" ? AdminLayout : StudentLayout;
+
 
   const {
     chats = [],
@@ -175,7 +172,7 @@ export default function ChatPage() {
   });
 
   return (
-    <LayoutWrapper>
+    <>
       <ChatLayout
         hasActiveChat={Boolean(activeChat)}
         sidebar={
@@ -237,6 +234,6 @@ export default function ChatPage() {
       />
 
       <InviteModal isOpen={showInviteModal} onClose={() => setShowInviteModal(false)} />
-    </LayoutWrapper>
+    </>
   );
 }

@@ -15,7 +15,6 @@ import {
   ArrowLeft,
   Save,
 } from "lucide-react";
-import TeacherLayout from "../../components/layout/TeacherLayout";
 import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
 import ErrorState from "../../components/common/ErrorState";
@@ -417,7 +416,7 @@ export default function TeacherScheduleEdit() {
   };
 
   return (
-    <TeacherLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="pb-4 border-b border-slate-200">
@@ -967,6 +966,6 @@ export default function TeacherScheduleEdit() {
           </div>
         </div>
       </div>
-    </TeacherLayout>
+    </>
   );
 }

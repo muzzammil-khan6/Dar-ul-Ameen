@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import AdminLayout from "../../components/layout/AdminLayout";
 import TopUpRequestCard from "../../components/organisms/TopUpRequestCard";
 import Modal from "../../components/organisms/Modal";
 import FormField from "../../components/molecules/FormField";
@@ -89,7 +88,7 @@ export default function AdminWalletRequests() {
   });
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
               <div>
                 <h1 className="block text-base font-bold text-charcoal leading-tight">
@@ -178,6 +177,6 @@ export default function AdminWalletRequests() {
           </div>
         </form>
       </Modal>
-    </AdminLayout>
+    </>
   );
 }

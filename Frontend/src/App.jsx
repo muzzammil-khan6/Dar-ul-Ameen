@@ -1,4 +1,4 @@
-import { useEffect, Suspense, lazy } from "react";
+import { useEffect, Suspense, lazy, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import RealtimeManager from "./utils/RealtimeManager";
@@ -57,9 +57,13 @@ const AdminWalletRequests = lazy(() => import("./pages/admin/AdminWalletRequests
 const ChatPage = lazy(() => import("./pages/chat/ChatPage"));
 
 import { disconnectSocket } from "./services/socket.service";
+import Sidebar from "./components/organisms/Sidebar";
 
 
 export default function App() {
+
+  const [menuOpen, setMenuOpen] = useState(false);
+
   const dispatch = useDispatch();
   const { token, user, activeRole } = useSelector((state) => state.auth);
 
@@ -144,9 +148,17 @@ export default function App() {
     <ToastProvider>
       <Router>
         <RealtimeManager />
-        <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
-          {!isAuthenticated && <Header />}
-          <div className="flex-1">
+        <div className="min-h-screen flex bg-ivory text-charcoal">
+          {isAuthenticated &&
+            <Sidebar
+            role={"teacher"}
+            isOpen={menuOpen}
+            onClose={() => setMenuOpen()}
+            />
+          }
+          <div className="flex-1 min-w-0 flex flex-col">
+          <Header menuOpen={menuOpen} setMenuOpen={() => setMenuOpen(true)}/>
+          <div className="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto">
             <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 {/* ========================================== */}
@@ -357,7 +369,8 @@ export default function App() {
               </Routes>
             </Suspense>
           </div>
-          <Footer />
+            <Footer />
+          </div>
         </div>
       </Router>
     </ToastProvider>

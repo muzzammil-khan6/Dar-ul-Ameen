@@ -10,7 +10,6 @@ import {
   AlertTriangle,
   Sliders,
 } from "lucide-react";
-import TeacherLayout from "../../components/layout/TeacherLayout";
 import WalletCard from "../../components/organisms/WalletCard";
 import Modal from "../../components/organisms/Modal";
 import FormField from "../../components/molecules/FormField";
@@ -112,7 +111,7 @@ export default function TeacherWallet() {
   };
 
   return (
-    <TeacherLayout>
+    <>
       <div className="space-y-6">
       <div className="flex flex-col items-start justify-between gap-4 pb-4 border-b border-border">
           <div>
@@ -344,6 +343,6 @@ export default function TeacherWallet() {
           </div>
         </form>
       </Modal>
-    </TeacherLayout>
+    </>
   );
 }

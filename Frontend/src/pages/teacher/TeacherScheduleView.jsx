@@ -14,7 +14,6 @@ import {
   X,
   Layers,
 } from "lucide-react";
-import TeacherLayout from "../../components/layout/TeacherLayout";
 import TeacherSubjectCard from "../../components/organisms/TeacherSubjectCard";
 import TeacherDaysSection from "../../components/organisms/TeacherDaysSection";
 import TeacherSlotsSection from "../../components/organisms/TeacherSlotsSection";
@@ -357,7 +356,7 @@ export default function TeacherScheduleView() {
   };
 
   return (
-    <TeacherLayout>
+    <>
       <div className="space-y-6">
         {/* Top Header */}
         <div className="flex flex-col items-start justify-between gap-4 pb-4 border-b border-border">
@@ -736,6 +735,6 @@ export default function TeacherScheduleView() {
           </div>
         </form>
       </Modal>
-    </TeacherLayout>
+    </>
   );
 }

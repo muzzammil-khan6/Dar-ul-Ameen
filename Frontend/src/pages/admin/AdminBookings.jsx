@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import AdminLayout from "../../components/layout/AdminLayout";
 import AdminBookingCard from "../../components/organisms/AdminBookingCard";
 import Modal from "../../components/organisms/Modal";
 import FormField from "../../components/molecules/FormField";
@@ -107,7 +106,7 @@ export default function AdminBookings() {
   );
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
               <div>
                 <h1 className="block text-base font-bold text-charcoal leading-tight">
@@ -196,6 +195,6 @@ export default function AdminBookings() {
           </div>
         </form>
       </Modal>
-    </AdminLayout>
+    </>
   );
 }

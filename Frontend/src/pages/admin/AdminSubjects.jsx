@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { BookOpen, Plus, Trash2, Pencil, DollarSign, Info } from "lucide-react";
-import AdminLayout from "../../components/layout/AdminLayout";
 import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
 import Modal from "../../components/common/Modal";
@@ -160,7 +159,7 @@ export default function AdminSubjects() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-6">
               <div>
                 <h1 className="block text-base font-bold text-charcoal leading-tight">
@@ -384,6 +383,6 @@ export default function AdminSubjects() {
           </div>
         </form>
       </Modal>
-    </AdminLayout>
+    </>
   );
 }

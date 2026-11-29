@@ -17,7 +17,6 @@ import Card from "../../components/common/Card";
 import LoadingState from "../../components/common/LoadingState";
 import EmptyState from "../../components/common/EmptyState";
 import ErrorState from "../../components/common/ErrorState";
-import StudentLayout from "../../components/layout/StudentLayout";
 import {
   fetchPublicTeachers,
   setFilter,
@@ -860,15 +859,10 @@ export default function TeachersList() {
   // If student is browsing in Student Portal, show with StudentLayout (Navbar sidebar visible)
   if (isStudent) {
     return (
-      <StudentLayout
-        title={t("teachers.pageTitle")}
-        subtitle={t("teachers.pageSubtitle")}
-      >
         <div className="space-y-6">
           {renderTopFilters()}
           {renderTeachersList()}
         </div>
-      </StudentLayout>
     );
   }
 

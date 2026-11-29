@@ -13,7 +13,6 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
-import AdminLayout from "../../components/layout/AdminLayout";
 import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
 import Modal from "../../components/common/Modal";
@@ -57,7 +56,7 @@ export default function AdminTeachers() {
   };
 
   return (
-    <AdminLayout>
+    <>
       {isLoading && teachers.length === 0 ? (
         <LoadingState message="Loading teachers..." />
       ) : isError ? (
@@ -357,6 +356,6 @@ export default function AdminTeachers() {
           </div>
         )}
       </Modal>
-    </AdminLayout>
+    </>
   );
 }

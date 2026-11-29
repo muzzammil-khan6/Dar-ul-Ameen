@@ -3,7 +3,6 @@ import { useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { BookOpen, Sparkles, AlertTriangle } from "lucide-react";
-import TeacherLayout from "../../components/layout/TeacherLayout";
 import BookingListLayout from "../../components/templates/BookingListLayout";
 import BookingCard from "../../components/organisms/BookingCard";
 import TrialCard from "../../components/organisms/TrialCard";
@@ -191,7 +190,7 @@ export default function TeacherBookings() {
   };
 
   return (
-    <TeacherLayout>
+  <>
       {isPendingApproval && (
         <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
@@ -301,6 +300,6 @@ export default function TeacherBookings() {
           )
         )}
       </BookingListLayout>
-    </TeacherLayout>
+      </>
   );
 }
