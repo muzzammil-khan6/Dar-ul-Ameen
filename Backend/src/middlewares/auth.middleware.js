@@ -1,13 +1,14 @@
 const jwt = require("jsonwebtoken");
 const authModel = require("../models/auth.model");
 const sessionsModel = require("../models/sessions.model");
+const AppError = require("../utils/AppError");
 
 const handleAuth = async (allowedRoles, req, res, next) => {
   try {
     const accessToken =
       req.cookies?.accessToken || req.headers.authorization?.split(" ")[1];
     if (!accessToken) {
-      return res.status(401).json({ message: "Access token not found" });
+      return next(new AppError("Access token not found", 401));
     }
 
     const decoded = jwt.verify(accessToken, process.env.JWT_SECRET);
@@ -40,20 +41,20 @@ const handleAuth = async (allowedRoles, req, res, next) => {
     }
 
     if (!session) {
-      return res
-        .status(401)
-        .json({ message: "Unauthorized: Active role or session not found" });
+      return next(
+        new AppError("Unauthorized: Active role or session not found", 401),
+      );
     }
 
     const user = await authModel.findById(decoded.Id);
     if (!user) {
-      return res.status(401).json({ message: "User account not found" });
+      return next(new AppError("User account not found", 401));
     }
 
     if (user.isBlocked) {
-      return res
-        .status(403)
-        .json({ message: "Your account has been blocked by Admin." });
+      return next(
+        new AppError("Your account has been blocked by Admin.", 403, "BLOCKED"),
+      );
     }
 
     req.user = user;
@@ -73,10 +74,7 @@ const handleAuth = async (allowedRoles, req, res, next) => {
 
     return next();
   } catch (error) {
-    return res.status(401).json({
-      message: "Invalid token or role unauthorized",
-      error: error.message,
-    });
+    return next(new AppError("Invalid token or role unauthorized", 401));
   }
 };
 
