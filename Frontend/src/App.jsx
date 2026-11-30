@@ -2,7 +2,6 @@ import { useEffect, Suspense, lazy, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import RealtimeManager from "./utils/RealtimeManager";
-import Navbar from "./components/layout/Navbar";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
@@ -152,8 +151,8 @@ export default function App() {
           {isAuthenticated &&
             <Sidebar
             role={"teacher"}
-            isOpen={menuOpen}
-            onClose={() => setMenuOpen()}
+            menuOpen={menuOpen}
+            setMenuOpen={setMenuOpen}
             />
           }
           <div className="flex-1 min-w-0 flex flex-col">

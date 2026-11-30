@@ -28,8 +28,8 @@ const languages = [
 
 export default function Sidebar({
   role = "student",
-  isOpen,
-  onClose,
+  menuOpen,
+  setMenuOpen,
   className = "",
 }) {
   const { t, i18n } = useTranslation();
@@ -73,9 +73,9 @@ export default function Sidebar({
   return (
     <>
       {/* Mobile Backdrop Overlay (z-50) */}
-      {isOpen && (
+      {menuOpen && (
         <div
-          onClick={onClose}
+          onClick={() => setMenuOpen(!menuOpen)}
           className="fixed inset-0 bg-black/50 z-50"
           aria-hidden="true"
         />
@@ -84,7 +84,7 @@ export default function Sidebar({
       {/* Sidebar: sticky on desktop (>=1024px), fixed drawer on mobile (<1024px) */}
       <aside
         className={`fixed top-0 left-0 h-screen w-64 shrink-0 bg-white border-r border-border z-50  flex flex-col justify-between transition-transform duration-200 ease-in-out select-none ${
-          isOpen ? "translate-x-0 lg:sticky md:sticky" : "-translate-x-full"
+          menuOpen ? "translate-x-0 lg:sticky md:sticky" : "-translate-x-full"
         } ${className}`}
       >
         <div className="flex flex-col flex-1 min-h-0">
@@ -107,7 +107,7 @@ export default function Sidebar({
             {/* Mobile close button */}
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => setMenuOpen(!menuOpen)}
               className="p-1.5 text-muted hover:text-charcoal rounded-lg hover:bg-sage transition-colors"
               aria-label="Close menu"
             >
@@ -127,7 +127,7 @@ export default function Sidebar({
                 <Link
                   key={link.to}
                   to={link.to}
-                  onClick={onClose}
+                  onClick={() => setMenuOpen(!menuOpen)}
                   className={`flex items-center justify-between px-3.5 py-2.5 text-xs transition-all ${
                     isActive
                       ? "bg-sage text-primary border-l-4 border-amber font-semibold"
