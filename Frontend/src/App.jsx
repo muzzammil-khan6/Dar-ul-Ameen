@@ -157,7 +157,7 @@ export default function App() {
             />
           }
           <div className="flex-1 min-w-0 flex flex-col">
-          <Header menuOpen={menuOpen} setMenuOpen={() => setMenuOpen(true)}/>
+          <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen}/>
           <div className="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto">
             <Suspense fallback={<PageSkeleton />}>
               <Routes>

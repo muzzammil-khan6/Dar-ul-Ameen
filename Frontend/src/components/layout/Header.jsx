@@ -387,7 +387,7 @@ const Header = ({menuOpen , setMenuOpen }) => {
                 <a
                   key={id}
                   href={"#" + id}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => setMenuOpen(!menuOpen)}
                   className="md:hidden block px-3 py-2 rounded-lg text-sm font-medium text-charcoal hover:bg-sage/40 hover:text-primary transition-colors"
                 >
                   {label}
@@ -396,7 +396,7 @@ const Header = ({menuOpen , setMenuOpen }) => {
             ) : (
               <Link
                 to="/"
-                onClick={() => setMenuOpen(false)}
+                onClick={() => setMenuOpen(!menuOpen)}
                 className="hidden px-3 py-2 rounded-lg text-sm font-medium text-charcoal hover:bg-sage/40 hover:text-primary transition-colors"
               >
                 Home
@@ -406,7 +406,7 @@ const Header = ({menuOpen , setMenuOpen }) => {
 
           </div>
           <div className={`${!isHomePage && "hidden"} md:hidden flex flex-col gap-4 pt-2 border-t border-border/50`}>
-                <Link to="/teachers" onClick={() => setMenuOpen(false)}>
+                <Link to="/teachers" onClick={() => setMenuOpen(!menuOpen)}>
                   <Button variant="cta" className="w-full">
                     Book an Introductory Class
                   </Button>
