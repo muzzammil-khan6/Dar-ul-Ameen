@@ -88,9 +88,14 @@ const googleCallback = asyncHandler(async (req, res) => {
 const registerController = asyncHandler(async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    throw new AppError(errors.array()[0]?.msg || "Validation error", 400, undefined, {
-      errors: errors.array(),
-    });
+    throw new AppError(
+      errors.array()[0]?.msg || "Validation error",
+      400,
+      undefined,
+      {
+        errors: errors.array(),
+      },
+    );
   }
 
   const {
@@ -185,10 +190,7 @@ const registerController = asyncHandler(async (req, res) => {
 
       let inviteDoc = await inviteModel.findOne({
         inviter: inviterUser._id,
-        $or: [
-          { invitedEmail: normalizedEmail },
-          { inviteCode: incomingRef },
-        ],
+        $or: [{ invitedEmail: normalizedEmail }, { inviteCode: incomingRef }],
       });
 
       if (inviteDoc) {
@@ -320,9 +322,14 @@ const registerController = asyncHandler(async (req, res) => {
 const loginController = asyncHandler(async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    throw new AppError(errors.array()[0]?.msg || "Validation error", 400, undefined, {
-      errors: errors.array(),
-    });
+    throw new AppError(
+      errors.array()[0]?.msg || "Validation error",
+      400,
+      undefined,
+      {
+        errors: errors.array(),
+      },
+    );
   }
 
   const { email, password } = req.body;
@@ -346,8 +353,8 @@ const loginController = asyncHandler(async (req, res) => {
   let activeRole = user.role.includes("admin")
     ? "admin"
     : user.role.includes("teacher")
-    ? "teacher"
-    : "student";
+      ? "teacher"
+      : "student";
 
   let rejectionNotice = null;
   if (user.role.includes("teacher") && user.teachingStatus === "rejected") {
@@ -441,12 +448,9 @@ const logoutController = asyncHandler(async (req, res) => {
     logoutQuery.userAgent = req.headers["user-agent"];
   }
 
-  await sessionModel.findOneAndUpdate(
-    logoutQuery,
-    {
-      revoked: true,
-    },
-  );
+  await sessionModel.findOneAndUpdate(logoutQuery, {
+    revoked: true,
+  });
 
   res.clearCookie("refreshToken");
   return res.status(200).json({ message: "User logged out successfully" });
@@ -715,7 +719,7 @@ const changeActiveRoleController = asyncHandler(async (req, res) => {
   let session = await sessionModel.findOneAndUpdate(
     sessionQuery,
     { activeRole: targetRole },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!session) {
@@ -737,10 +741,29 @@ const changeActiveRoleController = asyncHandler(async (req, res) => {
     { expiresIn: "15m" },
   );
 
+  const refreshToken = jwt.sign(
+    {
+      Id: user._id,
+      sessionId: session._id,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" },
+  );
+  session.refreshTokenHash = await bcrypt.hash(refreshToken, 10);
+  await session.save();
+
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
   return res.status(200).json({
     message: "Role successfully changed",
     rejectionNotice,
     accessToken,
+    refreshToken,
     session,
     user: {
       id: user._id,
@@ -773,10 +796,9 @@ module.exports = {
   refreshTokenController,
   myProfileController,
   updateProfileController,
-  addRoleController,
   changeActiveRoleController,
 
-  // Aliases for 11 controllers as listed in prompt
+  // Aliases for 10 controllers as listed in prompt
   google: googleLogin,
   register: registerController,
   login: loginController,
@@ -785,6 +807,5 @@ module.exports = {
   refreshToken: refreshTokenController,
   myProfile: myProfileController,
   updateProfile: updateProfileController,
-  addRole: addRoleController,
   changeRole: changeActiveRoleController,
 };

@@ -7,26 +7,31 @@ import {
   getMyProfile,
 } from "../../store/slices/authSlice";
 import { disconnectSocket } from "../../services/socket.service";
+import LoadingState from "../common/LoadingState";
 
-export default function ProtectedRoute({ allowedRoles, children }) {
-  const location = useLocation();
-  const dispatch = useDispatch();
-  const { user, token, activeRole, isLoading } = useSelector(
-    (state) => state.auth,
-  );
-
+export default function ProtectedRoute({ allowedRoles }) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
+  const [profileAttempted, setProfileAttempted] = useState(false);
+
+  const location = useLocation();
+  const dispatch = useDispatch();
+
+  const { user, token, activeRole, isLoading } = useSelector(
+    (state) => state.auth
+  );
 
   const storedAccessToken =
     typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
   const storedRefreshToken =
     typeof window !== "undefined" ? localStorage.getItem("refreshToken") : null;
 
+  const activeAccessToken = token || storedAccessToken;
+
+  // 1. Handle silent token refresh
   useEffect(() => {
-    // If access token is missing but user has a valid refresh token, regenerate access token
     if (
-      !storedAccessToken &&
+      !activeAccessToken &&
       storedRefreshToken &&
       !isRefreshing &&
       !refreshFailed
@@ -34,59 +39,70 @@ export default function ProtectedRoute({ allowedRoles, children }) {
       setIsRefreshing(true);
       dispatch(refreshAccessToken())
         .unwrap()
+        .then(() => dispatch(getMyProfile()).unwrap())
         .then(() => {
-          setIsRefreshing(false);
-          dispatch(getMyProfile());
+          setProfileAttempted(true);
         })
         .catch(() => {
-          setIsRefreshing(false);
           setRefreshFailed(true);
-          dispatch(forceLogout());
-          disconnectSocket();
+        })
+        .finally(() => {
+          setIsRefreshing(false);
         });
     }
   }, [
-    storedAccessToken,
+    activeAccessToken,
     storedRefreshToken,
     isRefreshing,
     refreshFailed,
     dispatch,
   ]);
 
-  // 1. Missing refresh token entirely or refresh attempt failed -> force logout and redirect to /login
-  if (!storedRefreshToken || refreshFailed) {
-    if (token || user) {
+  // 2. Fetch profile if access token exists on page reload, but user object is missing
+  useEffect(() => {
+    if (
+      activeAccessToken &&
+      !user &&
+      !isLoading &&
+      !isRefreshing &&
+      !profileAttempted
+    ) {
+      setProfileAttempted(true);
+      dispatch(getMyProfile());
+    }
+  }, [
+    activeAccessToken,
+    user,
+    isLoading,
+    isRefreshing,
+    profileAttempted,
+    dispatch,
+  ]);
+
+  // 3. Handle clean logout side effects safely inside useEffect
+  const shouldLogout =
+    !storedRefreshToken ||
+    refreshFailed ||
+    (activeAccessToken && profileAttempted && !isLoading && !user);
+
+  useEffect(() => {
+    if (shouldLogout && (token || user || storedAccessToken)) {
       dispatch(forceLogout());
       disconnectSocket();
     }
+  }, [shouldLogout, token, user, storedAccessToken, dispatch]);
+
+  // --- RENDER GUARDS ---
+
+  if (shouldLogout) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // 2. Access token regeneration in progress -> show spinner and keep user on the page
-  if (!storedAccessToken || isRefreshing) {
-    return (
-      <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
+  if (isRefreshing || !user) {
+    return <LoadingState message="Loading..." />;
   }
 
-  // 3. Token exists, but profile request finished and user is still null -> profile failed, log out
-  if (!isLoading && !user) {
-    dispatch(forceLogout());
-    disconnectSocket();
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  // 4. Token exists but profile is still loading
-  if (isLoading || !user) {
-    return (
-      <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
+  // 4. Role-based access check (must match active role, not all historical roles)
   const currentRole =
     activeRole ||
     (typeof user.role === "string"
@@ -95,22 +111,22 @@ export default function ProtectedRoute({ allowedRoles, children }) {
       ? user.role[0]
       : "student");
 
-  // 5. Check if user's activeRole is in allowedRoles
-  const hasAccess =
-    !allowedRoles ||
-    allowedRoles.includes(currentRole) ||
-    (Array.isArray(user.roles) && user.roles.some((r) => allowedRoles.includes(r)));
+  const hasAccess = allowedRoles.includes(currentRole);
 
   if (!hasAccess) {
-    // Redirect to user's own dashboard
-    if (currentRole === "admin") {
-      return <Navigate to="/admin/dashboard" replace />;
-    } else if (currentRole === "teacher") {
-      return <Navigate to="/teacher/dashboard" replace />;
-    } else {
-      return <Navigate to="/student/dashboard" replace />;
-    }
+    const dashboardMap = {
+      admin: "/admin/dashboard",
+      teacher: "/teacher/dashboard",
+      student: "/student/dashboard",
+    };
+    return (
+      <Navigate to={dashboardMap[currentRole] || "/student/dashboard"} replace />
+    );
   }
 
-  return <Outlet />;
+  return (
+    <div className="w-[95%] my-4 mx-8">
+      <Outlet />
+    </div>
+  );
 }

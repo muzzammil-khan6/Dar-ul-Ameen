@@ -13,14 +13,9 @@ const menu = ({ setProfileOpen }) => {
   return (
     <div className="absolute top-full right-0 mt-2 w-48 bg-white border border-border roundedshadow-xl z-[100] py-2 text-xs">
       {/* Switch Role option if user has multiple roles (Admin cannot change role per spec) */}
-      {currentRole !== "admin" && (
-      <>
-        {Array.isArray(user?.role) && user.role.length > 1 && (
-          <SwitchRoleButton setProfileOpen={setProfileOpen}/>
-        )}      
-        {/* <AddRole/> */}
-      </>
-      )}
+      {currentRole !== "admin" &&
+        <SwitchRoleButton setProfileOpen={setProfileOpen} />
+      }
           
       <div className="border-t border-border/50 my-1" />
       {/* Logout */}

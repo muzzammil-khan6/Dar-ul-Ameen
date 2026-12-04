@@ -64,8 +64,8 @@ app.use("/api/chat", chatRoutes);
 app.use("/api/invites", inviteRoutes);
 app.use("/api/friends", friendRoutes);
 
-const AppError = require("./utils/AppError");
-const errorMiddleware = require("./utils/errorMiddleware");
+const { NotFoundError } = require("./utils/AppError");
+const errorHandler = require("./middlewares/errorHandler");
 
 // Catch-all route handler: Serve frontend SPA for non-API GET, or forward 404 AppError
 app.use((req, res, next) => {
@@ -76,10 +76,10 @@ app.use((req, res, next) => {
       return res.sendFile(indexPath);
     }
   }
-  next(new AppError(`Route not found: ${req.originalUrl}`, 404));
+  next(new NotFoundError(`Route not found: ${req.originalUrl}`));
 });
 
 // Global Error Handler
-app.use(errorMiddleware);
+app.use(errorHandler);
 
 module.exports = app;

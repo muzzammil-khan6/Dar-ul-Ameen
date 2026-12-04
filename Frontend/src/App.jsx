@@ -2,8 +2,8 @@ import { useEffect, Suspense, lazy, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import RealtimeManager from "./utils/RealtimeManager";
-import Header from "./components/layout/Header";
-import Footer from "./components/layout/Footer";
+import Header from "./components/layout/header/Header";
+import Footer from "./components/layout/footer/Footer";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
 import PageSkeleton from "./components/molecules/PageSkeleton";
 import {
@@ -150,14 +150,18 @@ export default function App() {
         <div className="min-h-screen flex bg-ivory text-charcoal">
           {isAuthenticated &&
             <Sidebar
-            role={"teacher"}
+            role={
+              activeRole ||
+              (Array.isArray(user?.role) ? user.role[0] : user?.role) ||
+              "student"
+            }
             menuOpen={menuOpen}
             setMenuOpen={setMenuOpen}
             />
           }
-          <div className="flex-1 min-w-0 flex flex-col">
+          <div className="flex-1 w-full flex flex-col">
           <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen}/>
-          <div className="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <div className="flex-1 py-4 w-full mx-auto">
             <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 {/* ========================================== */}
