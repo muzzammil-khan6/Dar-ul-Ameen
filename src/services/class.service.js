@@ -1,0 +1,256 @@
+const classDao = require("../dao/classDao");
+const bookingDao = require("../dao/bookingDao");
+const walletDao = require("../dao/walletDao");
+const authDao = require("../dao/authDao");
+const createGoogleMeetLink = require("./meet.service");
+const { timeToMinutes } = require("../utils/seatHelper");
+const { emitToUser, emitToAdmin } = require("./socket.service");
+const AppError = require("../utils/AppError");
+
+// Helper to convert date + time string to Date object
+function getSlotDateTime(dateVal, timeStr) {
+  const d = new Date(dateVal);
+  const totalMins = timeToMinutes(timeStr);
+  const hours = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  d.setHours(hours, mins, 0, 0);
+  return d;
+}
+
+// Helper to calculate countdown string
+function calculateCountdown(startDateTime, now) {
+  const diffMs = startDateTime.getTime() - now.getTime();
+  if (diffMs <= 0) return "Class starting now";
+  const totalMinutes = Math.floor(diffMs / (1000 * 60));
+  const days = Math.floor(totalMinutes / (24 * 60));
+  const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+  const mins = totalMinutes % 60;
+
+  if (days > 0) {
+    return `Class in ${days} day${days > 1 ? "s" : ""}, ${hours} hour${hours > 1 ? "s" : ""}, ${mins} min${mins !== 1 ? "s" : ""}`;
+  }
+  if (hours > 0) {
+    return `Class in ${hours} hour${hours > 1 ? "s" : ""}, ${mins} min${mins !== 1 ? "s" : ""}`;
+  }
+  return `Class in ${mins} min${mins !== 1 ? "s" : ""}`;
+}
+
+// Helper to compute Meet Link and dynamic timing attributes per Class
+async function computeClassStatusAndMeet(classRecord, userRole = "student") {
+  if (classRecord.status === "completed") {
+    return {
+      countdown: "Completed",
+      meetLink: null,
+      canJoin: false,
+      canComplete: false,
+      timingState: "completed",
+    };
+  }
+
+  const now = new Date();
+  const startDateTime = getSlotDateTime(classRecord.date, classRecord.startTime);
+  let endDateTime = getSlotDateTime(classRecord.date, classRecord.endTime);
+  if (endDateTime <= startDateTime) {
+    endDateTime = new Date(endDateTime.getTime() + 24 * 60 * 60 * 1000);
+  }
+
+  // 1. BEFORE Class Time (Now < Start Time)
+  if (now < startDateTime) {
+    return {
+      countdown: calculateCountdown(startDateTime, now),
+      meetLink: null,
+      canJoin: false,
+      canComplete: false,
+      timingState: "before",
+    };
+  }
+
+  // 2. AT Class Time (Start Time <= Now <= End Time)
+  if (now >= startDateTime && now <= endDateTime) {
+    let meetLink = classRecord.meetLink;
+    if (!meetLink) {
+      const teacherUser = await authDao.findById(
+        classRecord.teacher?._id || classRecord.teacher,
+      );
+      const startMin = timeToMinutes(classRecord.startTime);
+      const endMin = timeToMinutes(classRecord.endTime);
+      meetLink = await createGoogleMeetLink(
+        `Class Session: ${classRecord.booking?.subject || "Subject"}`,
+        startMin,
+        endMin,
+        teacherUser?.googleRefreshToken,
+      );
+      classRecord.meetLink = meetLink;
+      await classDao.save(classRecord);
+
+      emitToUser(classRecord.student?._id || classRecord.student, "classUpdated", {
+        classRecord,
+        action: "meet_link_created",
+        meetLink,
+      });
+      emitToUser(classRecord.teacher?._id || classRecord.teacher, "classUpdated", {
+        classRecord,
+        action: "meet_link_created",
+        meetLink,
+      });
+    }
+
+    return {
+      countdown: "Live Now",
+      meetLink: classRecord.meetLink,
+      canJoin: true,
+      canComplete: false,
+      timingState: "live",
+    };
+  }
+
+  // 3. AFTER Class End Time (Now > End Time)
+  return {
+    countdown: "Class Ended",
+    meetLink: null, // Hide Meet Link completely!
+    canJoin: false,
+    canComplete: userRole === "teacher",
+    timingState: "after",
+  };
+}
+
+async function getClassById({ userId, userRoles, classId }) {
+  const classRecord = await classDao.findById(classId, {
+    populate: [
+      { path: "teacher", select: "fullName email picture city country" },
+      { path: "student", select: "fullName email picture phone city country" },
+      { path: "booking", select: "subject grade status totalPrice" },
+    ],
+  });
+
+  if (!classRecord) {
+    throw new AppError("Class session not found", 404);
+  }
+
+  const isStudent =
+    (classRecord.student?._id || classRecord.student).toString() === userId;
+  const isTeacher =
+    (classRecord.teacher?._id || classRecord.teacher).toString() === userId;
+  const isAdmin = userRoles?.includes("admin");
+
+  if (!isStudent && !isTeacher && !isAdmin) {
+    throw new AppError("Unauthorized to view this class", 403);
+  }
+
+  const userRole = isTeacher ? "teacher" : "student";
+  const timingInfo = await computeClassStatusAndMeet(classRecord, userRole);
+
+  return {
+    classRecord,
+    ...timingInfo,
+  };
+}
+
+async function completeClass({ teacherId, userRoles, classId }) {
+  const classRecord = await classDao.findById(classId);
+  if (!classRecord) {
+    throw new AppError("Class session not found", 404);
+  }
+
+  if (
+    classRecord.teacher.toString() !== teacherId &&
+    !userRoles?.includes("admin")
+  ) {
+    throw new AppError("Unauthorized to update this class", 403);
+  }
+
+  if (classRecord.status === "completed") {
+    throw new AppError("Class is already marked as completed", 400);
+  }
+
+  // Rule: Teacher can Mark Complete ONLY after Class End Time
+  const now = new Date();
+  const startDateTime = getSlotDateTime(classRecord.date, classRecord.startTime);
+  let endDateTime = getSlotDateTime(classRecord.date, classRecord.endTime);
+  if (endDateTime <= startDateTime) {
+    endDateTime = new Date(endDateTime.getTime() + 24 * 60 * 60 * 1000);
+  }
+
+  if (now <= endDateTime) {
+    throw new AppError("Class can only be marked complete after class end time", 400);
+  }
+
+  classRecord.status = "completed";
+  classRecord.completedAt = new Date();
+  await classDao.save(classRecord);
+
+  // Check if ALL classes in this booking are completed
+  const remainingIncomplete = await classDao.countDocuments({
+    booking: classRecord.booking,
+    status: { $ne: "completed" },
+  });
+
+  let bookingCompleted = false;
+
+  if (remainingIncomplete === 0) {
+    const booking = await bookingDao.findById(classRecord.booking);
+    if (booking && booking.status !== "completed") {
+      booking.status = "completed";
+      await bookingDao.save(booking);
+      bookingCompleted = true;
+
+      // Unlock teacher earnings from 'pending' to 'available'
+      await walletDao.updateMany(
+        {
+          booking: booking._id,
+          user: booking.teacher,
+          type: "earning",
+          status: "pending",
+        },
+        { status: "available" },
+      );
+
+      emitToUser(booking.student, "bookingUpdated", {
+        booking,
+        action: "completed",
+        message: "All classes completed!",
+      });
+      emitToUser(booking.teacher, "bookingUpdated", {
+        booking,
+        action: "completed",
+        message: "All classes completed! Earnings are now available in your wallet.",
+      });
+      emitToUser(booking.teacher, "walletUpdated", {
+        action: "earning_available",
+        message: "Earnings unlocked and added to available balance!",
+      });
+    }
+  }
+
+  emitToUser(classRecord.student, "classUpdated", {
+    classRecord,
+    action: "completed",
+    message: "Class session marked as completed",
+  });
+  emitToUser(classRecord.teacher, "classUpdated", {
+    classRecord,
+    action: "completed",
+    message: "Class session marked as completed",
+  });
+  emitToAdmin("classUpdated", {
+    classRecord,
+    action: "completed",
+  });
+
+  emitToUser(classRecord.student, "dashboardUpdated", { role: "student" });
+  emitToUser(classRecord.teacher, "dashboardUpdated", { role: "teacher" });
+
+  return {
+    message: bookingCompleted
+      ? "Class completed! All classes finished, booking is now completed."
+      : "Class marked as completed successfully.",
+    classRecord,
+    bookingCompleted,
+  };
+}
+
+module.exports = {
+  getClassById,
+  completeClass,
+  computeClassStatusAndMeet,
+};
