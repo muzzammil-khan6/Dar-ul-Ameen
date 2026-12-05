@@ -1,455 +1,64 @@
-const { google } = require("googleapis");
 const { validationResult } = require("express-validator");
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
-
-// Local Models
-const authModel = require("../models/auth.model");
-const sessionModel = require("../models/sessions.model");
-const sendWelcomeEmail = require("../services/email.service");
 const asyncHandler = require("../utils/asyncHandler");
-const AppError = require("../utils/AppError");
-
-const getOAuth2Client = () => {
-  return new google.auth.OAuth2(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-    process.env.GOOGLE_REDIRECT_URI,
-  );
-};
+const authService = require("../services/auth.service");
 
 // 1. google - Start Google login
 const googleLogin = asyncHandler(async (req, res) => {
-  const role = req.query.role || "student";
-
-  const scopes = [
-    "https://www.googleapis.com/auth/userinfo.email",
-    "https://www.googleapis.com/auth/userinfo.profile",
-    "https://www.googleapis.com/auth/calendar.events",
-  ];
-
-  const client = getOAuth2Client();
-  const url = client.generateAuthUrl({
-    access_type: "offline",
-    prompt: "consent",
-    scope: scopes,
-    state: role,
-  });
-
+  const url = authService.getGoogleAuthUrl(req.query.role || "student");
   res.redirect(url);
 });
 
 // 2. googleCallback - Handle user after Google login
 const googleCallback = asyncHandler(async (req, res) => {
-  const { code, state } = req.query;
-  const role = state || "student";
+  const result = await authService.handleGoogleCallback(req.query);
 
-  if (!code) {
-    throw new AppError("Authorization code missing from Google", 400);
-  }
-
-  const client = getOAuth2Client();
-  const { tokens } = await client.getToken(code);
-
-  client.setCredentials(tokens);
-
-  const oauth2 = google.oauth2({ version: "v2", auth: client });
-  const { data } = await oauth2.userinfo.get();
-
-  const tempToken = jwt.sign(
-    {
-      email: data.email,
-      name: data.name,
-      picture: data.picture,
-      role: role,
-      googleRefreshToken: tokens.refresh_token || "",
-      google_access_token: tokens.access_token,
-    },
-    process.env.JWT_SECRET,
-    { expiresIn: "10m" },
-  );
-
-  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-  // If opened in browser directly, redirect to frontend callback
   if (req.headers.accept && req.headers.accept.includes("text/html")) {
-    return res.redirect(
-      `${frontendUrl}/google-callback?tempToken=${encodeURIComponent(
-        tempToken,
-      )}&email=${encodeURIComponent(data.email || "")}&name=${encodeURIComponent(
-        data.name || "",
-      )}&picture=${encodeURIComponent(data.picture || "")}`,
-    );
+    return res.redirect(result.redirectUrl);
   }
 
-  return res.status(200).json({ role, data, tokens, tempToken });
+  return res.status(200).json({
+    role: result.role,
+    data: result.data,
+    tokens: result.tokens,
+    tempToken: result.tempToken,
+  });
 });
 
 // 3. register - Register new user
 const registerController = asyncHandler(async (req, res) => {
   const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    throw new AppError(
-      errors.array()[0]?.msg || "Validation error",
-      400,
-      undefined,
-      {
-        errors: errors.array(),
-      },
-    );
-  }
-
-  const {
-    tempToken,
-    fullName,
-    email,
-    password,
-    phone,
-    phoneNumber,
-    city,
-    country,
-    preferredLanguage,
-    role,
-    ref,
-    referralCode,
-  } = req.body;
-
-  let userEmail = email;
-  let userPicture =
-    "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
-  let googleRefreshToken = null;
-
-  if (tempToken) {
-    try {
-      const googleData = jwt.verify(tempToken, process.env.JWT_SECRET);
-      userEmail = googleData.email;
-      if (googleData.picture) userPicture = googleData.picture;
-      if (googleData.googleRefreshToken)
-        googleRefreshToken = googleData.googleRefreshToken;
-    } catch (err) {
-      throw new AppError("Invalid or expired Google token", 400);
-    }
-  }
-
-  if (!userEmail) {
-    throw new AppError("Email address is required", 400);
-  }
-
-  const normalizedEmail = userEmail.toLowerCase().trim();
-  const isUserExist = await authModel.findOne({ email: normalizedEmail });
-  if (isUserExist) {
-    throw new AppError("User already exists", 400);
-  }
-
-  const hashPassword = await bcrypt.hash(password, 10);
-  const assignedRole =
-    role && ["teacher", "student"].includes(role.toLowerCase())
-      ? role.toLowerCase()
-      : "student";
-  const userPhone = phone || phoneNumber || "";
-
-  // Generate unique referral code for the new user
-  const cleanName = (fullName || "USER")
-    .replace(/[^a-zA-Z0-9]/g, "")
-    .slice(0, 4)
-    .toUpperCase();
-  const generatedReferralCode = `REF_${cleanName}_${Math.floor(1000 + Math.random() * 9000)}`;
-
-  // Check referral link
-  let inviterUser = null;
-  const incomingRef = (ref || referralCode || req.query.ref || "")
-    .toString()
-    .trim()
-    .toUpperCase();
-  if (incomingRef) {
-    inviterUser = await authModel.findOne({ referralCode: incomingRef });
-  }
-
-  const user = await authModel.create({
-    fullName,
-    email: normalizedEmail,
-    password: hashPassword,
-    phone: userPhone,
-    phoneNumber: userPhone,
-    city: city || "",
-    country: country || "",
-    preferredLanguage: preferredLanguage || "English",
-    picture: userPicture,
-    role: [assignedRole],
-    teachingStatus: assignedRole === "teacher" ? "pending" : "approved",
-    googleRefreshToken,
-    isGoogleVerified: Boolean(tempToken),
-    referralCode: generatedReferralCode,
-    referredBy: inviterUser ? inviterUser._id : null,
-  });
-
-  // If registered via referral, update invite record and auto-establish 1v1 friendship
-  if (inviterUser) {
-    try {
-      const inviteModel = require("../models/invite.model");
-      const friendshipModel = require("../models/friendship.model");
-
-      let inviteDoc = await inviteModel.findOne({
-        inviter: inviterUser._id,
-        $or: [{ invitedEmail: normalizedEmail }, { inviteCode: incomingRef }],
-      });
-
-      if (inviteDoc) {
-        inviteDoc.status = "joined";
-        inviteDoc.joinedUser = user._id;
-        inviteDoc.joinedAt = new Date();
-        await inviteDoc.save();
-      } else {
-        await inviteModel.create({
-          inviter: inviterUser._id,
-          invitedEmail: normalizedEmail,
-          invitedName: fullName,
-          inviteCode: incomingRef,
-          status: "joined",
-          joinedUser: user._id,
-          joinedAt: new Date(),
-        });
-      }
-
-      // Auto-connect for 1v1 chat
-      await friendshipModel.findOneAndUpdate(
-        {
-          $or: [
-            { requester: inviterUser._id, recipient: user._id },
-            { requester: user._id, recipient: inviterUser._id },
-          ],
-        },
-        {
-          requester: inviterUser._id,
-          recipient: user._id,
-          status: "accepted",
-        },
-        { upsert: true, new: true },
-      );
-
-      // Real-time socket notification to inviter if online
-      const { getIO } = require("../services/socket.service");
-      const io = getIO();
-      if (io) {
-        io.to(`user_${inviterUser._id}`).emit("notification", {
-          type: "friend_joined",
-          title: "Your Friend Joined!",
-          message: `Your friend ${user.fullName} joined using your invite link!`,
-          joinedUser: {
-            id: user._id,
-            fullName: user.fullName,
-            picture: user.picture,
-          },
-        });
-      }
-    } catch (refErr) {
-      console.error("Error processing referral on register:", refErr.message);
-    }
-  }
-
-  if (assignedRole === "teacher") {
-    return res.status(201).json({
-      message: "Teaching request succesfully send.",
-      user: {
-        id: user._id,
-        fullName: user.fullName,
-        email: user.email,
-        phone: user.phone,
-        city: user.city,
-        country: user.country,
-        preferredLanguage: user.preferredLanguage,
-        picture: user.picture,
-        role: assignedRole,
-        teachingStatus: user.teachingStatus,
-      },
-    });
-  }
-
-  // create session and generate tokens for student
-  const refreshToken = jwt.sign({ Id: user._id }, process.env.JWT_SECRET, {
-    expiresIn: "7d",
-  });
-  const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
-  const session = await sessionModel.create({
-    userID: user._id,
-    refreshTokenHash: refreshTokenHash,
-    ip: req.ip || "127.0.0.1",
-    userAgent: req.headers["user-agent"] || "unknown",
-    activeRole: assignedRole,
-  });
-
-  const accessToken = jwt.sign(
-    {
-      Id: user._id,
-      sessionId: session._id,
-    },
-    process.env.JWT_SECRET,
-    { expiresIn: "15m" },
+  const result = await authService.register(
+    req.body,
+    req.query.ref,
+    { ip: req.ip, userAgent: req.headers["user-agent"] },
+    errors.isEmpty() ? [] : errors.array(),
   );
 
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
-
-  try {
-    sendWelcomeEmail(user.email, user.fullName);
-  } catch (e) {
-    console.error("Email sending failed:", e.message);
+  if (!result.isPendingTeacher) {
+    res.cookie("refreshToken", result.refreshToken, result.cookieOptions);
   }
 
-  return res.status(201).json({
-    message: "User created successfully",
-    user: {
-      id: user._id,
-      fullName: user.fullName,
-      email: user.email,
-      phone: user.phone,
-      city: user.city,
-      country: user.country,
-      preferredLanguage: user.preferredLanguage,
-      picture: user.picture,
-      role: session.activeRole,
-    },
-    session,
-    accessToken,
-    refreshToken,
-  });
+  return res.status(201).json(result.payload);
 });
 
 // 4. login - Login with Email / Password
 const loginController = asyncHandler(async (req, res) => {
   const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    throw new AppError(
-      errors.array()[0]?.msg || "Validation error",
-      400,
-      undefined,
-      {
-        errors: errors.array(),
-      },
-    );
-  }
-
-  const { email, password } = req.body;
-  const user = await authModel
-    .findOne({ email: email.toLowerCase().trim() })
-    .select("+password");
-
-  if (!user) {
-    throw new AppError("Invalid email or password", 400);
-  }
-
-  const isMatch = await bcrypt.compare(password, user.password);
-  if (!isMatch) {
-    throw new AppError("Invalid email or password", 400);
-  }
-
-  if (user.isBlocked) {
-    throw new AppError("Your account has been blocked by Admin.", 403);
-  }
-
-  let activeRole = user.role.includes("admin")
-    ? "admin"
-    : user.role.includes("teacher")
-      ? "teacher"
-      : "student";
-
-  let rejectionNotice = null;
-  if (user.role.includes("teacher") && user.teachingStatus === "rejected") {
-    rejectionNotice =
-      "Your application for the teaching role has been rejected by the admin. You can only use student features.";
-    if (activeRole === "teacher" && user.role.includes("student")) {
-      activeRole = "student";
-    }
-  }
-
-  const session = await sessionModel.create({
-    userID: user._id,
-    refreshTokenHash: "pending",
-    ip: req.ip || "127.0.0.1",
-    userAgent: req.headers["user-agent"] || "unknown",
-    activeRole,
-  });
-
-  const refreshToken = jwt.sign(
-    { Id: user._id, sessionId: session._id },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" },
-  );
-  const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
-  session.refreshTokenHash = refreshTokenHash;
-  await session.save();
-
-  const accessToken = jwt.sign(
-    {
-      Id: user._id,
-      sessionId: session._id,
-    },
-    process.env.JWT_SECRET,
-    { expiresIn: "15m" },
+  const result = await authService.login(
+    req.body,
+    { ip: req.ip, userAgent: req.headers["user-agent"] },
+    errors.isEmpty() ? [] : errors.array(),
   );
 
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
-
-  if (!user.referralCode) {
-    const cleanName = (user.fullName || "USER")
-      .replace(/[^a-zA-Z0-9]/g, "")
-      .slice(0, 4)
-      .toUpperCase();
-    user.referralCode = `REF_${cleanName}_${Math.floor(1000 + Math.random() * 9000)}`;
-    await user.save();
-  }
-
-  return res.status(200).json({
-    message: "User successfully Login",
-    rejectionNotice,
-    user: {
-      id: user._id,
-      fullName: user.fullName,
-      email: user.email,
-      phone: user.phone || user.phoneNumber || "",
-      city: user.city || "",
-      country: user.country || "",
-      preferredLanguage: user.preferredLanguage || "English",
-      bio: user.bio || "",
-      picture: user.picture,
-      role: session.activeRole,
-      roles: user.role,
-      teachingStatus: user.teachingStatus,
-      isBlocked: user.isBlocked,
-      studentWallet: user.studentWallet || 0,
-      referralCode: user.referralCode,
-    },
-    session,
-    accessToken,
-    refreshToken,
-  });
+  res.cookie("refreshToken", result.refreshToken, result.cookieOptions);
+  return res.status(200).json(result.payload);
 });
 
 // 5. logout - Logout from one device
 const logoutController = asyncHandler(async (req, res) => {
-  const user = req.user;
-
-  const logoutQuery = {
-    userID: user._id,
-    revoked: false,
-  };
-  if (req.session?._id) {
-    logoutQuery._id = req.session._id;
-  } else {
-    logoutQuery.ip = req.ip;
-    logoutQuery.userAgent = req.headers["user-agent"];
-  }
-
-  await sessionModel.findOneAndUpdate(logoutQuery, {
-    revoked: true,
+  await authService.logout(req.user, req.session, {
+    ip: req.ip,
+    userAgent: req.headers["user-agent"],
   });
 
   res.clearCookie("refreshToken");
@@ -458,18 +67,8 @@ const logoutController = asyncHandler(async (req, res) => {
 
 // 6. logoutAll - Logout from all devices
 const logoutAllController = asyncHandler(async (req, res) => {
-  const user = req.user;
-
-  await sessionModel.updateMany(
-    {
-      userID: user._id,
-      revoked: false,
-    },
-    { revoked: true },
-  );
-
+  await authService.logoutAll(req.user._id);
   res.clearCookie("refreshToken");
-
   return res
     .status(200)
     .json({ message: "User logged out from all sessions successfully" });
@@ -477,316 +76,68 @@ const logoutAllController = asyncHandler(async (req, res) => {
 
 // 7. refreshToken - Generate new token when token expires
 const refreshTokenController = asyncHandler(async (req, res) => {
-  const refreshToken =
+  const incomingToken =
     req.cookies?.refreshToken ||
     req.body?.refreshToken ||
     req.headers.authorization?.split(" ")[1];
-  if (!refreshToken) {
-    throw new AppError("Refresh token not found", 401);
-  }
-  const decoded = jwt.verify(refreshToken, process.env.JWT_SECRET);
 
-  const sessionQuery = {
-    userID: decoded.Id,
-    revoked: false,
-  };
-  if (decoded.sessionId) {
-    sessionQuery._id = decoded.sessionId;
-  }
-
-  let session = await sessionModel.findOne(sessionQuery);
-  if (!session && decoded.sessionId) {
-    session = await sessionModel.findOne({
-      userID: decoded.Id,
-      revoked: false,
-    });
-  }
-
-  if (!session) {
-    throw new AppError("Invalid refresh token", 401);
-  }
-
-  const accessToken = jwt.sign(
-    {
-      Id: decoded.Id,
-      sessionId: session._id,
-    },
-    process.env.JWT_SECRET,
-    { expiresIn: "15m" },
-  );
-
-  const newRefreshToken = jwt.sign(
-    { Id: decoded.Id, sessionId: session._id },
-    process.env.JWT_SECRET,
-    {
-      expiresIn: "7d",
-    },
-  );
-  const refreshTokenHash = await bcrypt.hash(newRefreshToken, 10);
-  session.refreshTokenHash = refreshTokenHash;
-  await session.save();
-
-  res.cookie("refreshToken", newRefreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
+  const result = await authService.refreshToken(incomingToken);
+  res.cookie("refreshToken", result.refreshToken, result.cookieOptions);
 
   return res.status(200).json({
     message: "Access token refreshed successfully",
-    accessToken,
-    refreshToken: newRefreshToken,
+    accessToken: result.accessToken,
+    refreshToken: result.refreshToken,
   });
 });
 
 // 8. myProfile - Get my profile
 const myProfileController = asyncHandler(async (req, res) => {
-  const user = req.user;
-
+  const user = authService.getMyProfile(req.user, req.session);
   return res.status(200).json({
     message: "Profile Successfully fetched",
-    user: {
-      id: user._id,
-      fullName: user.fullName,
-      email: user.email,
-      phone: user.phone || user.phoneNumber || "",
-      city: user.city || "",
-      country: user.country || "",
-      preferredLanguage: user.preferredLanguage || "English",
-      bio: user.bio || "",
-      picture: user.picture,
-      role: req.session ? req.session.activeRole : user.role[0],
-      roles: user.role,
-      teachingStatus: user.teachingStatus,
-      isBlocked: user.isBlocked,
-      studentWallet: user.studentWallet || 0,
-      referralCode: user.referralCode,
-    },
+    user,
   });
 });
 
 // 9. updateProfile - Update profile (bio, photo, etc.)
 const updateProfileController = asyncHandler(async (req, res) => {
-  const user = await authModel.findById(req.user._id).select("+password");
-  if (!user) {
-    throw new AppError("User account not found", 404);
-  }
-
-  const {
-    fullName,
-    phone,
-    phoneNumber,
-    city,
-    country,
-    preferredLanguage,
-    bio,
-    picture,
-    previousPassword,
-    newPassword,
-  } = req.body;
-
-  if (previousPassword || newPassword) {
-    if (!previousPassword || !newPassword) {
-      throw new AppError(
-        "Both previous and new passwords are required to change password",
-        400,
-      );
-    }
-
-    const isMatch = await bcrypt.compare(previousPassword, user.password);
-    if (!isMatch) {
-      throw new AppError("Invalid previous password", 400);
-    }
-
-    user.password = await bcrypt.hash(newPassword, 10);
-  }
-
-  if (fullName) user.fullName = fullName;
-  if (phone || phoneNumber) {
-    user.phone = phone || phoneNumber;
-    user.phoneNumber = phone || phoneNumber;
-  }
-  if (city !== undefined) user.city = city;
-  if (country !== undefined) user.country = country;
-  if (preferredLanguage) user.preferredLanguage = preferredLanguage;
-  if (bio !== undefined) user.bio = bio;
-  if (picture) user.picture = picture;
-
-  await user.save();
-
+  const user = await authService.updateProfile(
+    req.user._id,
+    req.session,
+    req.body,
+  );
   return res.status(200).json({
     message: "Profile Successfully updated",
-    user: {
-      id: user._id,
-      fullName: user.fullName,
-      email: user.email,
-      phone: user.phone,
-      city: user.city,
-      country: user.country,
-      preferredLanguage: user.preferredLanguage,
-      bio: user.bio,
-      picture: user.picture,
-      role: req.session ? req.session.activeRole : user.role[0],
-      roles: user.role,
-      teachingStatus: user.teachingStatus,
-      isBlocked: user.isBlocked,
-      studentWallet: user.studentWallet || 0,
-      referralCode: user.referralCode,
-    },
+    user,
   });
 });
 
 // 10. addRole - Add role for the first time
 const addRoleController = asyncHandler(async (req, res) => {
-  const user = req.user;
   const role = req.query.role || req.body.role;
-  if (!["student", "teacher"].includes(role)) {
-    throw new AppError("Role missing or invalid", 400);
-  }
-
-  if (user.role.includes(role)) {
-    throw new AppError("This role already exists", 400);
-  }
-
-  if (role === "teacher") {
-    user.role.push(role);
-    user.teachingStatus = "pending";
-    await user.save();
-
-    return res.status(201).json({
-      message: "Teacher role request succesfully send",
-      role,
-    });
-  }
-
-  user.role.push(role);
-  await user.save();
-
-  await sessionModel.findOneAndUpdate(
-    {
-      userID: user._id,
-      ip: req.ip,
-      userAgent: req.headers["user-agent"],
-    },
-    { activeRole: role },
-  );
-
-  return res.status(201).json({
-    message: "New role succesfully added",
-    role,
+  const result = await authService.addRole(req.user, role, {
+    ip: req.ip,
+    userAgent: req.headers["user-agent"],
   });
+  return res.status(201).json(result);
 });
 
-// 11. changeRole - Change role later (Student <-> Teacher). Admin role cannot be changed. After changeRole, generate a new token.
+// 11. changeRole - Change role later (Student <-> Teacher)
 const changeActiveRoleController = asyncHandler(async (req, res) => {
-  const user = req.user;
   const targetRole = req.query.role || req.body.role;
-
-  if (!["student", "teacher"].includes(targetRole)) {
-    throw new AppError("Role missing or invalid", 400);
-  }
-
-  if (user.role.includes("admin") || targetRole === "admin") {
-    throw new AppError("Admin role cannot be changed", 403);
-  }
-
-  // If user does not have this role yet, add it
-  if (!user.role.includes(targetRole)) {
-    user.role.push(targetRole);
-    if (targetRole === "teacher") {
-      user.teachingStatus = "pending";
-    }
-    await user.save();
-  }
-
-  let rejectionNotice = null;
-  if (targetRole === "teacher" && user.teachingStatus === "rejected") {
-    throw new AppError(
-      "Your application for the teaching role has been rejected by the admin. You can only use student features.",
-      403,
-    );
-  }
-
-  const sessionQuery = {
-    userID: user._id,
-    revoked: false,
-  };
-  if (req.session?._id) {
-    sessionQuery._id = req.session._id;
-  }
-
-  let session = await sessionModel.findOneAndUpdate(
-    sessionQuery,
-    { activeRole: targetRole },
-    { returnDocument: "after" },
+  const result = await authService.changeActiveRole(
+    req.user,
+    req.session,
+    targetRole,
+    { ip: req.ip, userAgent: req.headers["user-agent"] },
   );
 
-  if (!session) {
-    session = await sessionModel.create({
-      userID: user._id,
-      refreshTokenHash: "placeholder",
-      ip: req.ip || "127.0.0.1",
-      userAgent: req.headers["user-agent"] || "unknown",
-      activeRole: targetRole,
-    });
-  }
-
-  const accessToken = jwt.sign(
-    {
-      Id: user._id,
-      sessionId: session._id,
-    },
-    process.env.JWT_SECRET,
-    { expiresIn: "15m" },
-  );
-
-  const refreshToken = jwt.sign(
-    {
-      Id: user._id,
-      sessionId: session._id,
-    },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" },
-  );
-  session.refreshTokenHash = await bcrypt.hash(refreshToken, 10);
-  await session.save();
-
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
-
-  return res.status(200).json({
-    message: "Role successfully changed",
-    rejectionNotice,
-    accessToken,
-    refreshToken,
-    session,
-    user: {
-      id: user._id,
-      fullName: user.fullName,
-      email: user.email,
-      phone: user.phone || user.phoneNumber || "",
-      city: user.city || "",
-      country: user.country || "",
-      preferredLanguage: user.preferredLanguage || "English",
-      bio: user.bio || "",
-      picture: user.picture,
-      role: targetRole,
-      roles: user.role,
-      teachingStatus: user.teachingStatus,
-      isBlocked: user.isBlocked,
-      studentWallet: user.studentWallet || 0,
-      referralCode: user.referralCode,
-    },
-  });
+  res.cookie("refreshToken", result.refreshToken, result.cookieOptions);
+  return res.status(200).json(result.payload);
 });
 
 module.exports = {
-  // Original names
   googleLogin,
   googleCallback,
   registerController,
@@ -796,9 +147,10 @@ module.exports = {
   refreshTokenController,
   myProfileController,
   updateProfileController,
+  addRoleController,
   changeActiveRoleController,
 
-  // Aliases for 10 controllers as listed in prompt
+  // Aliases
   google: googleLogin,
   register: registerController,
   login: loginController,

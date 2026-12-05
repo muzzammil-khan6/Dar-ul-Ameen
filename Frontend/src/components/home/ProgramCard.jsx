@@ -1,4 +1,3 @@
-import React from "react";
 
 export default function ProgramCard({ program, onExplore }) {
   return (
@@ -10,7 +9,7 @@ export default function ProgramCard({ program, onExplore }) {
           loading="lazy"
           className="h-56 sm:h-60 w-full object-cover select-none"
         />
-        <div className="p-6 space-y-3">
+        <div className="px-6 pt-3 space-y-2">
           <p className="text-xs font-semibold text-muted uppercase tracking-wider">
             {program.level} · Live + Practice
           </p>
@@ -23,7 +22,7 @@ export default function ProgramCard({ program, onExplore }) {
         </div>
       </div>
 
-      <div className="px-6 pb-6 pt-2">
+      <div className="px-6 pb-4 pt-2">
         <button
           type="button"
           onClick={() => onExplore(program)}

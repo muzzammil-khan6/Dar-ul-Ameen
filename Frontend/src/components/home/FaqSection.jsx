@@ -41,8 +41,8 @@ export default function FaqSection({ onOpenSupportModal }) {
   };
 
   return (
-    <section id="faqs" className="bg-ivory border-b border-border py-16 sm:py-20 lg:py-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="faqs" className="bg-ivory border-b border-border my-8 py-8">
+      <div className="max-w-7xl mx-auto px-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           {/* Left Column: Heading & Illustration */}
           <div className="lg:col-span-5 space-y-6">
@@ -77,7 +77,7 @@ export default function FaqSection({ onOpenSupportModal }) {
           </div>
 
           {/* Right Column: FAQ Accordion */}
-          <div className="lg:col-span-7 divide-y divide-border border-y border-border">
+          <div className="lg:col-span-7 divide-y my-12 divide-border border-y border-border">
             {faqData.map((item, idx) => {
               const isOpen = openFaqIndex === idx;
               return (

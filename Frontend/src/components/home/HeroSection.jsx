@@ -5,12 +5,12 @@ export default function HeroSection({ onOpenIntroModal }) {
 
     const navigate = useNavigate();
   return (
-    <section className="relative min-h-[620px] sm:min-h-[700px] flex items-center overflow-hidden select-none">
+    <section className="relative h-[1/2] flex items-center overflow-hidden select-none">
       {/* Background Hero Image */}
       <img
         src="https://ik.imagekit.io/muzzammilk6/Dar-ul-Ameen/hero-banner_KzcYzp9O4V.png"
         alt="Mother guiding her child through a Quran lesson at home"
-        className="absolute inset-0 w-full h-full object-cover object-[65%_center] sm:object-center select-none"
+        className="hero-animate absolute inset-0 w-full h-full object-cover object-[65%_center] sm:object-center select-none"
         loading="eager"
       />
 
@@ -20,38 +20,38 @@ export default function HeroSection({ onOpenIntroModal }) {
       {/* Hero Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-white w-full">
         <div className="max-w-2xl space-y-5">
-          <p className="text-xs sm:text-sm font-bold tracking-wide text-amber uppercase">
+          <p className="hero-animate text-xs sm:text-sm font-bold tracking-wide text-amber uppercase">
             Online Quran learning for children
           </p>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.12]">
+          <h1 className="hero-animate text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.12]">
             A meaningful beginning.
             <br />
             A lifelong connection.
           </h1>
 
-          <p className="text-base sm:text-lg text-white/90 leading-relaxed max-w-xl">
+          <p className="hero-animate text-base sm:text-lg text-white/90 leading-relaxed max-w-xl">
             Help your child grow in Quran learning with live teacher-led lessons and guided practice, wherever your family calls home.
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
             
-            <Link to="/teachers" className="w-full sm:w-auto">
+            <Link to="/teachers" className="hero-animate w-full sm:w-auto">
             <Button
               variant="cta"
               size="lg"
-              className="w-full sm:w-auto"
+              className="hero-animate w-full sm:w-auto"
             >
               Book an Introductory Class
             </Button>
             </Link> 
            
 
-            <a href="#programs" className="w-full sm:w-auto">
+            <a href="#programs" className="hero-animate w-full sm:w-auto">
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full sm:w-auto border-white text-black hover:bg-white/10"
+                className="hero-animate w-full sm:w-auto border-white text-black hover:bg-white/10"
               >
                 Explore Programs
               </Button>

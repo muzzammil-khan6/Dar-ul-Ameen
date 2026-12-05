@@ -23,9 +23,9 @@ const visionAreas = [
 
 export default function VisionSection() {
   return (
-    <section id="vision" className="bg-sage border-b border-border py-16 sm:py-20 lg:py-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+    <section id="vision" className="bg-sage border-b border-border my-8 py-8">
+      <div className="w-full mx-auto px-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-charcoal leading-tight">
               A beginning with room to grow.

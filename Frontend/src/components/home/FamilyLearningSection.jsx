@@ -2,8 +2,8 @@ import React from "react";
 
 export default function FamilyLearningSection() {
   return (
-    <section className="bg-ivory border-b border-border py-16 sm:py-20 lg:py-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="bg-ivory border-b border-border py-8 my-8">
+      <div className="w-full mx-auto px-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
           {/* Left Column: Copy & Feedback */}
           <div className="lg:col-span-5 space-y-6">
@@ -22,7 +22,7 @@ export default function FamilyLearningSection() {
                 Teacher feedback
               </span>
               <p className="text-base sm:text-lg font-semibold text-charcoal italic leading-relaxed">
-                “Amina is recognising ا and ب confidently. Try ت together next.”
+                “Amina is recognising A and B confidently. Try C together next.”
               </p>
             </div>
           </div>
@@ -33,7 +33,7 @@ export default function FamilyLearningSection() {
               src="https://ik.imagekit.io/muzzammilk6/Dar-ul-Ameen/family-learning_nAtktdqDLo.png"
               alt="Mother and child learning together"
               loading="lazy"
-              className="w-full h-[360px] sm:h-[440px] object-cover rounded-2xl border border-border shadow-sm select-none"
+              className="w-full h-[360px] object-cover rounded-2xl border border-border shadow-sm select-none"
             />
           </div>
         </div>

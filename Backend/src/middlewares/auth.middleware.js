@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken");
-const authModel = require("../models/auth.model");
-const sessionsModel = require("../models/sessions.model");
+const authDao = require("../dao/authDao");
+const sessionsDao = require("../dao/sessionsDao");
 const AppError = require("../utils/AppError");
 
 const handleAuth = async (allowedRoles, req, res, next) => {
@@ -26,7 +26,7 @@ const handleAuth = async (allowedRoles, req, res, next) => {
       query.activeRole = { $in: allowedRoles };
     }
 
-    let session = await sessionsModel.findOne(query);
+    let session = await sessionsDao.findOne(query);
 
     // Fallback if session by decoded.sessionId was not found (e.g. legacy token)
     if (!session && decoded.sessionId) {
@@ -37,7 +37,7 @@ const handleAuth = async (allowedRoles, req, res, next) => {
       if (allowedRoles && allowedRoles.length > 0) {
         fallbackQuery.activeRole = { $in: allowedRoles };
       }
-      session = await sessionsModel.findOne(fallbackQuery);
+      session = await sessionsDao.findOne(fallbackQuery);
     }
 
     if (!session) {
@@ -46,7 +46,7 @@ const handleAuth = async (allowedRoles, req, res, next) => {
       );
     }
 
-    const user = await authModel.findById(decoded.Id);
+    const user = await authDao.findById(decoded.Id);
     if (!user) {
       return next(new AppError("User account not found", 401));
     }
@@ -66,9 +66,8 @@ const handleAuth = async (allowedRoles, req, res, next) => {
       (!session.updatedAt ||
         Date.now() - new Date(session.updatedAt).getTime() > 60000)
     ) {
-      sessionsModel
+      sessionsDao
         .updateOne({ _id: session._id }, { $set: { updatedAt: new Date() } })
-        .exec()
         .catch(() => {});
     }
 
@@ -110,7 +109,7 @@ const optionalAuth = async (req, res, next) => {
       return next();
     }
 
-    const user = await authModel.findById(decoded.Id);
+    const user = await authDao.findById(decoded.Id);
     if (user && !user.isBlocked) {
       req.user = user;
     }

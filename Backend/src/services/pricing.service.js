@@ -1,6 +1,6 @@
-const Rate = require("../models/rate.model");
-const Settings = require("../models/settings.model");
-const Subject = require("../models/subject.model");
+const rateDao = require("../dao/rateDao");
+const settingsDao = require("../dao/settingsDao");
+const subjectDao = require("../dao/subjectDao");
 
 // In-memory cache with 5-minute TTL for lightning-fast rate calculations
 let rateCache = new Map();
@@ -14,8 +14,8 @@ async function refreshRateCache() {
   }
   try {
     const [allRates, allSubjects] = await Promise.all([
-      Rate.find({}).lean(),
-      Subject.find({}).lean(),
+      rateDao.findAll({}, { lean: true }),
+      subjectDao.findAll({}, { lean: true }),
     ]);
 
     const newMap = new Map();
@@ -78,9 +78,9 @@ async function getCommissionSettings() {
     return cachedSettings;
   }
 
-  let settings = await Settings.findOne().lean();
+  let settings = await settingsDao.findOne({}, { lean: true });
   if (!settings) {
-    settings = await Settings.create({
+    settings = await settingsDao.create({
       commissionPercentage: 20,
       platformName: "Dar-ul-Ameen Tutor Platform",
       minWithdrawal: 500,

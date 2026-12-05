@@ -7,7 +7,7 @@ export default function FinalCtaSection({ onOpenIntroModal }) {
   
   const navigate = useNavigate();
   return (
-    <section className="bg-sage border-b border-border py-16 sm:py-20 lg:py-24">
+    <section className="bg-sage border-b border-border py-8 my-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl">

@@ -2,24 +2,24 @@ import React from "react";
 
 export default function FeaturesSection() {
   return (
-    <section className="bg-primary text-white border-b border-primaryDark py-16 sm:py-20 lg:py-24 select-none">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-12">
+    <section className="w-full px-4 bg-primary text-white border-b border-primaryDark py-8 my-8 select-none">
+      <div className="">
+        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-6">
           A teacher to guide.
           <br />
           Space to make it your own.
         </h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
           {/* Large Feature Card */}
-          <article className="bg-white rounded-xl border border-border overflow-hidden text-charcoal flex flex-col justify-between shadow-sm">
+          <article className="h-[370px] bg-white rounded-xl border border-border overflow-hidden text-charcoal flex flex-col justify-between shadow-sm">
             <img
               src="https://ik.imagekit.io/muzzammilk6/Dar-ul-Ameen/teacher-online_9r70GYgeSl.png"
               alt="Teacher supporting a child's online lesson"
               loading="lazy"
-              className="h-64 sm:h-72 w-full object-cover"
+              className="h-64 w-full object-cover"
             />
-            <div className="p-6 sm:p-8 space-y-3">
+            <div className="p-2 space-y-3">
               <h3 className="text-xl sm:text-2xl font-bold text-charcoal">
                 Together, in real time.
               </h3>
@@ -30,8 +30,8 @@ export default function FeaturesSection() {
           </article>
 
           {/* Small Feature Cards Stack */}
-          <div className="flex flex-col gap-6 justify-between">
-            <article className="bg-white rounded-xl border border-border overflow-hidden text-charcoal p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 shadow-sm">
+          <div className="flex flex-col gap-4 justify-between">
+            <article className="bg-white rounded-xl border border-border overflow-hidden text-charcoal p-4 flex flex-col sm:flex-row items-center gap-4 shadow-sm">
               <img
                 src="https://ik.imagekit.io/muzzammilk6/Dar-ul-Ameen/practice_k0gTDX6c2.png"
                 alt="Child practicing Quran lesson"
@@ -48,7 +48,7 @@ export default function FeaturesSection() {
               </div>
             </article>
 
-            <article className="bg-white rounded-xl border border-border overflow-hidden text-charcoal p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 shadow-sm">
+            <article className="bg-white rounded-xl border border-border overflow-hidden text-charcoal p-4 flex flex-col sm:flex-row items-center gap-5 shadow-sm">
               <img
                 src="https://ik.imagekit.io/muzzammilk6/Dar-ul-Ameen/parent-updates_GrC8e56jWu.png"
                 alt="Parent reviewing student progress"
@@ -68,7 +68,7 @@ export default function FeaturesSection() {
         </div>
 
         {/* Feature footnote */}
-        <p className="mt-8 text-xs sm:text-sm text-white/75 leading-relaxed max-w-3xl">
+        <p className="mt-4 text-xs sm:text-sm text-white/75 leading-relaxed max-w-3xl">
           Recorded practice uses prepared learning materials. A child’s live-session recording is a separate, policy-dependent option—not included by default.
         </p>
       </div>

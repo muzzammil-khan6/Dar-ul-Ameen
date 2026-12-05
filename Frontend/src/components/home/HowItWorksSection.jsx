@@ -23,19 +23,19 @@ export default function HowItWorksSection({ onOpenIntroModal }) {
   const [activeStep, setActiveStep] = useState(0);
 
   return (
-    <section id="how-it-works" className="bg-sage border-b border-border py-16 sm:py-20 lg:py-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-charcoal leading-tight mb-12">
+    <section id="how-it-works" className="bg-sage border-b border-border py-8 my-8">
+      <div className="w-full px-4">
+        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-charcoal leading-tight mb-8">
           A simple rhythm.
           <br />
           Meaningful progress.
         </h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Panel: Dynamic Visual per Step */}
           <div className="lg:col-span-7">
             {activeStep === 0 && (
-              <div className="relative h-[360px] sm:h-[420px] rounded-2xl overflow-hidden border border-border bg-white shadow-sm">
+              <div className="relative h-[360px] rounded-2xl overflow-hidden border border-border bg-white shadow-sm">
                 <img
                   src="https://ik.imagekit.io/muzzammilk6/Dar-ul-Ameen/learning-week_oULFtQVouC.png"
                   alt="Child learning with a teacher online"

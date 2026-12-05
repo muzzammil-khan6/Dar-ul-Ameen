@@ -32,9 +32,9 @@ class UnauthorizedError extends AppError {
   }
 }
 
-module.exports = {
-  AppError,
-  NotFoundError,
-  ValidationError,
-  UnauthorizedError,
-};
+AppError.AppError = AppError;
+AppError.NotFoundError = NotFoundError;
+AppError.ValidationError = ValidationError;
+AppError.UnauthorizedError = UnauthorizedError;
+
+module.exports = AppError;
