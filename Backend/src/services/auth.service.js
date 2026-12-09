@@ -231,7 +231,7 @@ const register = async (body, queryRef, meta, validationErrors = []) => {
           recipient: user._id,
           status: "accepted",
         },
-        { upsert: true, new: true },
+        { upsert: true, returnDocument: "after" },
       );
 
       const io = getIO();

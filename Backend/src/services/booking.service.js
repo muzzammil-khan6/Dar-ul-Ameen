@@ -96,11 +96,20 @@ function generateClasses(booking, teacherSchedule, startDate) {
   }
 
   // Sort classes chronologically
-  classes.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  classes.sort(
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+  );
   return classes;
 }
 
-async function createBooking({ studentId, teacherId, subject, grade, startDate, timeSlot }) {
+async function createBooking({
+  studentId,
+  teacherId,
+  subject,
+  grade,
+  startDate,
+  timeSlot,
+}) {
   await expireOverdueBookings();
 
   // Start date defaults to today's date
@@ -355,7 +364,10 @@ async function acceptBooking({ teacherId, bookingId }) {
   }
 
   if (booking.status !== "pending") {
-    throw new AppError(`Booking cannot be accepted from '${booking.status}' status`, 400);
+    throw new AppError(
+      `Booking cannot be accepted from '${booking.status}' status`,
+      400,
+    );
   }
 
   booking.status = "accepted_by_teacher";
@@ -391,7 +403,10 @@ async function rejectBooking({ teacherId, bookingId, reason }) {
   }
 
   if (booking.status !== "pending") {
-    throw new AppError(`Booking cannot be rejected from '${booking.status}' status`, 400);
+    throw new AppError(
+      `Booking cannot be rejected from '${booking.status}' status`,
+      400,
+    );
   }
 
   booking.status = "cancelled";
@@ -436,7 +451,11 @@ async function cancelBooking({ userId, userRoles, bookingId, reason }) {
     throw new AppError("Unauthorized to cancel this booking", 403);
   }
 
-  if (["completed", "cancelled", "payment_rejected", "expired"].includes(booking.status)) {
+  if (
+    ["completed", "cancelled", "payment_rejected", "expired"].includes(
+      booking.status,
+    )
+  ) {
     throw new AppError(`Cannot cancel a ${booking.status} booking`, 400);
   }
 
@@ -450,8 +469,8 @@ async function cancelBooking({ userId, userRoles, bookingId, reason }) {
     booking.cancelledBy = isStudent
       ? "student"
       : isTeacher
-      ? "teacher"
-      : "admin";
+        ? "teacher"
+        : "admin";
     booking.cancellationReason = reason || "Cancelled before payment";
     await bookingDao.save(booking);
 
@@ -487,8 +506,8 @@ async function cancelBooking({ userId, userRoles, bookingId, reason }) {
     booking.cancelledBy = isStudent
       ? "student"
       : isTeacher
-      ? "teacher"
-      : "admin";
+        ? "teacher"
+        : "admin";
     booking.cancellationReason = reason || "Cancelled by user";
     await bookingDao.save(booking);
 
@@ -497,7 +516,7 @@ async function cancelBooking({ userId, userRoles, bookingId, reason }) {
       const updatedStudent = await authDao.updateById(
         booking.student,
         { $inc: { studentWallet: booking.totalPrice } },
-        { new: true },
+        { returnDocument: "after" },
       );
 
       await walletDao.create({
@@ -533,8 +552,7 @@ async function cancelBooking({ userId, userRoles, bookingId, reason }) {
     });
 
     return {
-      message:
-        "Booking cancelled. Any wallet deductions have been refunded.",
+      message: "Booking cancelled. Any wallet deductions have been refunded.",
       booking,
     };
   }
@@ -545,8 +563,8 @@ async function cancelBooking({ userId, userRoles, bookingId, reason }) {
     booking.cancelledBy = isStudent
       ? "student"
       : isTeacher
-      ? "teacher"
-      : "admin";
+        ? "teacher"
+        : "admin";
     booking.cancellationReason = reason || "Cancelled after payment";
     await bookingDao.save(booking);
 
@@ -554,7 +572,7 @@ async function cancelBooking({ userId, userRoles, bookingId, reason }) {
     const updatedStudent = await authDao.updateById(
       booking.student,
       { $inc: { studentWallet: booking.totalPrice } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     await walletDao.create({
@@ -645,8 +663,8 @@ async function sendChat({ user, session, bookingId, message }) {
     senderRole: session
       ? session.activeRole
       : isTeacher
-      ? "teacher"
-      : "student",
+        ? "teacher"
+        : "student",
     senderName: user.fullName,
     message: message.trim(),
   });

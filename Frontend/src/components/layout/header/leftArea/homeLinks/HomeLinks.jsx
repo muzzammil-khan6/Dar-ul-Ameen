@@ -1,9 +1,11 @@
-import { memo } from "react";
-import { Link } from "react-router-dom";
+import { memo, useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 const HomeLinks = () => {
+  const location = useLocation();
+  const isHomePage = location.pathname === '/';
   
-  const isHomePage = location.pathname === "/";
+  
   
    const nav = [
     ["Programs", "programs"],

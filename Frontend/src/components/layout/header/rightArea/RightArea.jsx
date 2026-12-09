@@ -7,9 +7,11 @@ import MessageButton from './messageButton/MessageButton';
 import Profile_Menu from './profile&menu/Profile_Menu';
 import { useSelector } from 'react-redux';
 import NotificationBell from '../../../common/NotificationBell';
+import { useLocation } from 'react-router-dom';
 
 const RightArea = ({ isAuthenticated }) => {
 
+  const location = useLocation();
 
   const { user, activeRole } = useSelector((state) => state.auth || {});
   const currentRole =

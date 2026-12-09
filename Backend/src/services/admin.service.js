@@ -33,7 +33,10 @@ const approveTeacher = async (teacherId) => {
     !teacher.role.includes("teacher") ||
     teacher.teachingStatus !== "pending"
   ) {
-    throw new AppError("This user does not have a pending teacher request", 400);
+    throw new AppError(
+      "This user does not have a pending teacher request",
+      400,
+    );
   }
 
   teacher.teachingStatus = "approved";
@@ -109,7 +112,10 @@ const getDashboard = async () => {
   });
 
   const payments = await paymentDao.findAll({ status: "paid" });
-  const totalRevenue = payments.reduce((acc, p) => acc + (p.totalPrice || 0), 0);
+  const totalRevenue = payments.reduce(
+    (acc, p) => acc + (p.totalPrice || 0),
+    0,
+  );
   const commissionEarned = payments.reduce(
     (acc, p) => acc + (p.commission || 0),
     0,
@@ -241,7 +247,7 @@ const createSubject = async ({
       weeklyFullRate: rateNum,
       monthlyFullRate: mRateNum,
     },
-    { new: true, upsert: true },
+    { returnDocument: "after", upsert: true },
   );
 
   const subObj = subject.toObject ? subject.toObject() : { ...subject };
@@ -293,8 +299,7 @@ const updateSubject = async (
     weeklyFullRate !== undefined || rate !== undefined
       ? Number(weeklyFullRate ?? rate)
       : null;
-  let mRateNum =
-    monthlyFullRate !== undefined ? Number(monthlyFullRate) : null;
+  let mRateNum = monthlyFullRate !== undefined ? Number(monthlyFullRate) : null;
 
   if (rateNum === null && mRateNum !== null) {
     rateNum = Math.round(mRateNum / 4);
@@ -327,7 +332,7 @@ const updateSubject = async (
           ? { weeklyFullRate: rateNum, monthlyFullRate: mRateNum }
           : {}),
       },
-      { new: true, upsert: true },
+      { returnDocument: "after", upsert: true },
     );
   }
 
@@ -356,10 +361,7 @@ const deleteSubject = async (id) => {
 
 // Get all rates
 const getRates = async () => {
-  return rateDao.findAll(
-    {},
-    { populate: "subject", sort: { subjectName: 1 } },
-  );
+  return rateDao.findAll({}, { populate: "subject", sort: { subjectName: 1 } });
 };
 
 // Create or upsert rate
@@ -392,7 +394,7 @@ const createRate = async ({ subjectName, weeklyFullRate, subjectId }) => {
       subjectName: subjectDoc ? subjectDoc.name : subjectName.trim(),
       weeklyFullRate: rateNum,
     },
-    { new: true, upsert: true },
+    { returnDocument: "after", upsert: true },
   );
 
   if (subjectDoc) {
@@ -666,7 +668,7 @@ const rejectBookingPayment = async (bookingId, reason) => {
     const updatedStudent = await authDao.updateById(
       booking.student,
       { $inc: { studentWallet: booking.totalPrice } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     await walletDao.create({
@@ -904,7 +906,7 @@ const approveWalletRequest = async (id, adminNote) => {
   const updatedStudent = await authDao.updateById(
     topup.student,
     { $inc: { studentWallet: topup.amount } },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   await walletDao.create({

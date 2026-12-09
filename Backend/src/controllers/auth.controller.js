@@ -113,17 +113,7 @@ const updateProfileController = asyncHandler(async (req, res) => {
   });
 });
 
-// 10. addRole - Add role for the first time
-const addRoleController = asyncHandler(async (req, res) => {
-  const role = req.query.role || req.body.role;
-  const result = await authService.addRole(req.user, role, {
-    ip: req.ip,
-    userAgent: req.headers["user-agent"],
-  });
-  return res.status(201).json(result);
-});
-
-// 11. changeRole - Change role later (Student <-> Teacher)
+// 10. changeRole - Change role later (Student <-> Teacher)
 const changeActiveRoleController = asyncHandler(async (req, res) => {
   const targetRole = req.query.role || req.body.role;
   const result = await authService.changeActiveRole(
@@ -147,7 +137,6 @@ module.exports = {
   refreshTokenController,
   myProfileController,
   updateProfileController,
-  addRoleController,
   changeActiveRoleController,
 
   // Aliases

@@ -45,7 +45,7 @@ function createBaseDao(Model) {
       return query.exec();
     },
 
-    updateById(id, update, options = { new: true }) {
+    updateById(id, update, options = { returnDocument: "after" }) {
       const query = applyQueryOptions(
         Model.findByIdAndUpdate(id, update, options),
         options,
@@ -53,7 +53,7 @@ function createBaseDao(Model) {
       return query.exec();
     },
 
-    findOneAndUpdate(filter, update, options = { new: true }) {
+    findOneAndUpdate(filter, update, options = { returnDocument: "after" }) {
       return Model.findOneAndUpdate(filter, update, options).exec();
     },
 

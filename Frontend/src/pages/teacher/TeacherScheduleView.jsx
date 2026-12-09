@@ -103,6 +103,10 @@ export default function TeacherScheduleView() {
 
   const [activeTab, setActiveTab] = useState("subjects"); // "subjects" | "days-slots"
   const [feedback, setFeedback] = useState(null);
+  
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [isDeleteSubjectCard, setIsDeleteSubjectCard] = useState(false);
+  const [isDeleteTimeSlot, setIsDeleteTimeSlot] = useState(false);
 
   // Modal States
   const [isAddCardOpen, setIsAddCardOpen] = useState(false);
@@ -227,21 +231,13 @@ export default function TeacherScheduleView() {
   };
 
   const handleDeleteSubjectCard = async (subjectName) => {
-    if (!window.confirm(`Are you sure you want to delete "${subjectName}"?`)) return;
+    if (isDeleteSubjectCard) return;
+    setIsDeleteSubjectCard(true);
     try {
-      setIsSubmitting(true);
+      setShowConfirm(false);
       const res = await dispatch(deleteSubjectCard(subjectName)).unwrap();
-      setFeedback({
-        type: "success",
-        message: res.message || `Subject "${subjectName}" deleted successfully!`,
-      });
-    } catch (err) {
-      setFeedback({
-        type: "error",
-        message: typeof err === "string" ? err : err?.message || "Failed to delete subject card",
-      });
     } finally {
-      setIsSubmitting(false);
+      setIsDeleteSubjectCard(false);
     }
   };
 
@@ -337,21 +333,13 @@ export default function TeacherScheduleView() {
   };
 
   const handleDeleteTimeSlot = async (slotId) => {
-    if (!window.confirm("Are you sure you want to delete this time slot?")) return;
+    if (isDeleteTimeSlot) return;
+    setIsDeleteTimeSlot(true);
     try {
-      setIsSubmitting(true);
+      setShowConfirm(false);
       const res = await dispatch(deleteScheduleSlot(slotId)).unwrap();
-      setFeedback({
-        type: "success",
-        message: res.message || "Time slot deleted successfully!",
-      });
-    } catch (err) {
-      setFeedback({
-        type: "error",
-        message: typeof err === "string" ? err : err?.message || "Failed to delete time slot",
-      });
     } finally {
-      setIsSubmitting(false);
+      setIsDeleteTimeSlot(false);
     }
   };
 

@@ -2,6 +2,7 @@ import { useEffect, Suspense, lazy, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import RealtimeManager from "./utils/RealtimeManager";
+import Sidebar from "./components/organisms/Sidebar";
 import Header from "./components/layout/header/Header";
 import Footer from "./components/layout/footer/Footer";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
@@ -13,17 +14,19 @@ import {
   setAuthToken,
 } from "./store/slices/authSlice";
 
+import { disconnectSocket } from "./services/socket.service";
+
 // Toast Context
 import { ToastProvider } from "./context/ToastContext";
 
 // Public Pages (Lazy loaded for instant initial bundle)
-const Home = lazy(() => import("./pages/public/Home"));
-const Login = lazy(() => import("./pages/public/Login"));
-const Register = lazy(() => import("./pages/public/Register"));
-const Google = lazy(() => import("./pages/public/Google"));
-const GoogleCallback = lazy(() => import("./pages/public/GoogleCallback"));
-const TeachersList = lazy(() => import("./pages/public/TeachersList"));
-const TeacherDetail = lazy(() => import("./pages/public/TeacherDetail"));
+const Home = lazy(() => import("./components/public/home/Home"));
+const Login = lazy(() => import("./components/public/login/Login"));
+const Register = lazy(() => import("./components/public/register/Register"));
+const Google = lazy(() => import("./components/public/google/Google"));
+const GoogleCallback = lazy(() => import("./components/public/gooogleCallback/GoogleCallback"));
+const TeachersList = lazy(() => import("./components/public/teacherList/TeachersList"));
+const TeacherDetail = lazy(() => import("./components/public/teacherDetail/TeacherDetail"));
 
 // Student Pages (Lazy loaded)
 const StudentDashboard = lazy(() => import("./pages/student/StudentDashboard"));
@@ -55,8 +58,6 @@ const AdminWalletRequests = lazy(() => import("./pages/admin/AdminWalletRequests
 // 1v1 Chat / Messenger Page (Lazy loaded)
 const ChatPage = lazy(() => import("./pages/chat/ChatPage"));
 
-import { disconnectSocket } from "./services/socket.service";
-import Sidebar from "./components/organisms/Sidebar";
 
 
 export default function App() {
@@ -77,6 +78,7 @@ export default function App() {
   );
 
   // Listen for global custom events: logout and token refresh
+  // 2 awaazon ka intezar karta hai 
   useEffect(() => {
     const handleLogoutEvent = () => {
       dispatch(forceLogout());
@@ -98,6 +100,7 @@ export default function App() {
   }, [dispatch]);
 
   // Synchronize authentication:
+  // Page Refresh Hone Par Kya Hoga?
   // If access token is missing but refresh token exists -> regenerate access token and remain logged in!
   // If both tokens are missing -> log out
   useEffect(() => {

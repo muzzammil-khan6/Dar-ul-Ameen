@@ -275,7 +275,7 @@ const updateSchedule = async (user, body) => {
       rates: calculatedRates,
       isApproved,
     },
-    { new: true, upsert: true },
+    { returnDocument: "after", upsert: true },
   );
 
   return getScheduleData(teacherId);
@@ -856,7 +856,10 @@ const getWallet = async (teacherId) => {
   const ledger = await walletDao.findAll(
     { user: teacherId },
     {
-      populate: { path: "booking", select: "subject grade totalPrice teacherShare" },
+      populate: {
+        path: "booking",
+        select: "subject grade totalPrice teacherShare",
+      },
       sort: { createdAt: -1 },
     },
   );

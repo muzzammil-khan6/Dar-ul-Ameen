@@ -23,6 +23,7 @@ import {
   updateTeacherSchedule,
 } from "../../store/slices/teacherSlice";
 import { fetchSubjects, fetchRates } from "../../store/slices/adminSlice";
+import ConfirmModal from "../../components/common/ConfirmModal";
 
 const ALL_DAYS = [
   "Monday",
@@ -77,6 +78,10 @@ export default function TeacherScheduleEdit() {
     { day: "Wednesday", startTime: "16:00", endTime: "18:00" },
     { day: "Friday", startTime: "16:00", endTime: "18:00" },
   ]);
+
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [isDeletingTimings, setIsDeletingTimings] = useState(false);
+  
 
   // Temporary slot form inside Step 5 (applies to all selected days)
   const [newSlot, setNewSlot] = useState({
@@ -298,12 +303,18 @@ export default function TeacherScheduleEdit() {
   };
 
   const handleDeleteTiming = (startTime, endTime) => {
-    // Remove this time slot from ALL days
-    const updated = timeSlots.filter(
-      (s) => !(s.startTime === startTime && s.endTime === endTime),
-    );
-    setTimeSlots(updated);
-    saveDraft({ timeSlots: updated });
+    try {
+      if (isDeletingTimings) return;
+      setIsDeletingTimings(true);
+      // Remove this time slot from ALL days
+      const updated = timeSlots.filter(
+        (s) => !(s.startTime === startTime && s.endTime === endTime),
+      );
+      setTimeSlots(updated);
+      saveDraft({ timeSlots: updated });
+    } finally {
+      setIsDeletingTimings(false);
+    }
   };
 
   // NAVIGATION VALIDATION
@@ -851,13 +862,19 @@ export default function TeacherScheduleEdit() {
                           <button
                             type="button"
                             title={t("schedule.deleteSlotFromAll")}
-                            onClick={() =>
-                              handleDeleteTiming(timing.startTime, timing.endTime)
-                            }
+                            onClick={() => setShowConfirm(true)}
                             className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-md cursor-pointer transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
+                          {showConfirm && (
+                            <ConfirmModal
+                              message={ "Are you sure you want to delete this time slot?" }
+                              onYes={() =>
+                              handleDeleteTiming(timing.startTime, timing.endTime)}
+                              onNo={() => setShowConfirm(false)}
+                            />
+                          )}
                         </div>
 
                         {gapWithNext && (

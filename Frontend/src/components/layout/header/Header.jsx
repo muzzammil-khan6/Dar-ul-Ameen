@@ -18,8 +18,8 @@ const Header = ({menuOpen , setMenuOpen }) => {
 
 
   return (
-    <div className="bg-ivory font-sans text-charcoal flex-1 min-w-0 flex flex-col">  
-      <header className="sticky top-0 z-40 w-full border-b border-border shadow-xs">     
+    <div className="fixed z-40 bg-ivory font-sans text-charcoal flex-1 w-full flex flex-col">  
+      <header className="sticky top-0 w-full border-b border-border shadow-xs">     
         <div className="max-w-7xl  px-4 sm:px-6">
         {/* TOP AREA */}
           <div className="flex items-center justify-between h-16"> 
