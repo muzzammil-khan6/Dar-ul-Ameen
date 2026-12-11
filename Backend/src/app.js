@@ -7,9 +7,7 @@ const app = express();
 
 app.use(
   cors({
-    origin: [
-      process.env.FRONTEND_URL || "https://s45mkq2p-3000.inc1.devtunnels.ms",
-    ],
+    origin: [process.env.FRONTEND_URL],
     credentials: true,
   }),
 );

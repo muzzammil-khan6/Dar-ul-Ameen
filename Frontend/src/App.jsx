@@ -164,7 +164,7 @@ export default function App() {
           }
           <div className="flex-1 w-full flex flex-col">
           <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen}/>
-          <div className="flex-1 py-4 w-full mx-auto">
+          <div className="flex-1 py-20 w-full mx-auto">
             <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 {/* ========================================== */}

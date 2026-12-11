@@ -5,9 +5,7 @@ let socket = null;
 export const initSocketClient = (user) => {
   const token = localStorage.getItem("accessToken");
   const refreshToken = localStorage.getItem("refreshToken");
-  const SOCKET_URL =
-    import.meta.env.VITE_SOCKET_URL ||
-    "https://s45mkq2p-3000.inc1.devtunnels.ms/";
+  const SOCKET_URL = import.meta.env.VITE_SOCKET_URL;
 
   if (!token || !refreshToken || !user) {
     disconnectSocket();
