@@ -3,8 +3,7 @@ import LoadingState from "../../common/LoadingState";
 
 export default function Google() {
   useEffect(() => {
-    // const backendUrl = import.meta.env.VITE_API_URL || "https://s45mkq2p-3000.inc1.devtunnels.ms/api";
-    window.location.href = `${import.meta.env.VITE_API_URL}/auth/google`;
+    window.location.href = `/api/auth/google`;
   }, []);
 
   return (

@@ -5,7 +5,6 @@ let socket = null;
 export const initSocketClient = (user) => {
   const token = localStorage.getItem("accessToken");
   const refreshToken = localStorage.getItem("refreshToken");
-  const SOCKET_URL = import.meta.env.VITE_SOCKET_URL;
 
   if (!token || !refreshToken || !user) {
     disconnectSocket();
@@ -13,7 +12,7 @@ export const initSocketClient = (user) => {
   }
 
   if (!socket) {
-    socket = io(SOCKET_URL, {
+    socket = io("/", {
       withCredentials: true,
       auth: {
         token,
