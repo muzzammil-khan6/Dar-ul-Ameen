@@ -6,11 +6,8 @@ const path = require("path");
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    type: "OAuth2",
-    user: process.env.GOOGLE_USER,
-    clientId: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    refreshToken: process.env.GOOGLE_REFRESH_TOKEN,
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
   },
 });
 
@@ -30,7 +27,10 @@ const sendWelcomeEmail = async (recipientEmail, recipientName) => {
     htmlContent = htmlContent
       .replace("{{name}}", recipientName)
       .replace("{{email}}", recipientEmail)
-      .replace("{{action_url}}", process.env.FRONTEND_URL || "http://localhost:5173");
+      .replace(
+        "{{action_url}}",
+        process.env.FRONTEND_URL || "http://localhost:5173",
+      );
 
     const mailOptions = {
       from: `"Dar-ul-Ameen" <${process.env.GOOGLE_USER || "darulameenglobal@gmail.com"}>`,
@@ -87,7 +87,10 @@ const sendInvitationEmail = async (recipientEmail, inviterName, inviteLink) => {
     };
 
     const info = await transporter.sendMail(mailOptions);
-    console.log("Invitation email sent successfully! Message ID:", info.messageId);
+    console.log(
+      "Invitation email sent successfully! Message ID:",
+      info.messageId,
+    );
     return info;
   } catch (error) {
     console.error("Error sending invitation email:", error.message);

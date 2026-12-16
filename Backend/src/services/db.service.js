@@ -13,5 +13,5 @@ const connectDB = async () => {
     console.error("Error connecting to DB:", error);
   }
 };
-//
+
 module.exports = connectDB;

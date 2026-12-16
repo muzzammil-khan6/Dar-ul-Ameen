@@ -6,6 +6,7 @@ const jwt = require("jsonwebtoken");
 const authControllers = require("../controllers/auth.controller");
 const adminControllers = require("../controllers/admin.controller");
 const authMiddleware = require("../middlewares/auth.middleware");
+const validationCheck = require("../middlewares/validationCheck");
 const {
   registerValidation,
   loginValidation,
@@ -50,10 +51,16 @@ router.get("/google/mock", (req, res) => {
 router.post(
   "/register",
   registerValidation,
+  validationCheck,
   authControllers.registerController,
 );
 
-router.post("/login", loginValidation, authControllers.loginController);
+router.post(
+  "/login",
+  loginValidation,
+  validationCheck,
+  authControllers.loginController,
+);
 
 router.all("/refresh-token", authControllers.refreshTokenController);
 router.post("/refreshToken", authControllers.refreshTokenController);

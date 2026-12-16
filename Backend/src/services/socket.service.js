@@ -1,7 +1,6 @@
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
-const authDao = require("../dao/authDao");
-const bookingDao = require("../dao/bookingDao");
+const Auth = require("../models/auth.model");
 
 let io = null;
 // Map: userId (string) -> Set of socket IDs
@@ -57,10 +56,9 @@ function initSocket(httpServer) {
 
       // Check if user is admin
       try {
-        const userDoc = await authDao.findById(currentUserId, {
-          select: "role",
-          lean: true,
-        });
+        const userDoc = await Auth.findById(currentUserId)
+          .select("role")
+          .lean();
         const isAdmin =
           role === "admin" ||
           userDoc?.role === "admin" ||
@@ -70,9 +68,9 @@ function initSocket(httpServer) {
         }
       } catch (e) {}
 
-      await authDao
-        .updateById(currentUserId, { $set: { lastSeen: new Date() } })
-        .catch(() => {});
+      await Auth.findByIdAndUpdate(currentUserId, {
+        $set: { lastSeen: new Date() },
+      }).catch(() => {});
 
       io.emit("userStatusChange", {
         userId: currentUserId,
@@ -148,9 +146,9 @@ function initSocket(httpServer) {
         removeUserSocket(currentUserId, socket.id);
         if (!isUserOnline(currentUserId)) {
           const lastSeen = new Date();
-          await authDao
-            .updateById(currentUserId, { $set: { lastSeen } })
-            .catch(() => {});
+          await Auth.findByIdAndUpdate(currentUserId, {
+            $set: { lastSeen },
+          }).catch(() => {});
 
           io.emit("userStatusChange", {
             userId: currentUserId,
@@ -165,7 +163,8 @@ function initSocket(httpServer) {
   // Background worker: check for expired 24-hour bookings every 60 seconds
   setInterval(async () => {
     try {
-      const expiredBookings = await bookingDao.findAll({
+      const Booking = require("../models/booking.model");
+      const expiredBookings = await Booking.find({
         status: "accepted_by_teacher",
         expiresAt: { $lt: new Date() },
       });
@@ -173,7 +172,7 @@ function initSocket(httpServer) {
       if (expiredBookings.length > 0) {
         for (const b of expiredBookings) {
           b.status = "expired";
-          await bookingDao.save(b);
+          await b.save();
 
           emitToUser(b.student, "bookingUpdated", {
             booking: b,
