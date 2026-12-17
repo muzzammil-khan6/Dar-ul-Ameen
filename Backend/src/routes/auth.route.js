@@ -39,7 +39,7 @@ router.get("/google/mock", (req, res) => {
     process.env.JWT_SECRET,
     { expiresIn: "15m" },
   );
-  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+
   return res.redirect(
     `${frontendUrl}/google-callback?tempToken=${encodeURIComponent(tempToken)}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}&picture=${encodeURIComponent(picture)}`,
   );

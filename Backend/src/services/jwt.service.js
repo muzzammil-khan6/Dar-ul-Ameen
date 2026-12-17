@@ -25,17 +25,17 @@ const verifyGoogleTempToken = (tempToken) => {
   }
 };
 
-const generateAuthTokens = async (user) => {
+const generateAuthTokens = async (user, req, res) => {
   let activeRole = user.role.includes("admin")
     ? "admin"
     : user.role.includes("teacher")
       ? "teacher"
       : "student";
 
-  const newRefreshToken = jwt.sign({ Id: user._id }, process.env.JWT_SECRET, {
+  const refreshToken = jwt.sign({ Id: user._id }, process.env.JWT_SECRET, {
     expiresIn: "7d",
   });
-  const refreshTokenHash = await bcrypt.hash(newRefreshToken, 10);
+  const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
   const session = await sessionModel.create({
     userID: user._id,
     refreshTokenHash: refreshTokenHash,
@@ -53,7 +53,14 @@ const generateAuthTokens = async (user) => {
     { expiresIn: "15m" },
   );
 
-  return { accessToken, newRefreshToken };
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  return { activeRole, accessToken, refreshToken };
 };
 
 module.exports = {

@@ -21,8 +21,7 @@ async function ensureReferralCode(user) {
 const getInviteSummary = asyncHandler(async (req, res) => {
   const user = req.user;
   const referralCode = await ensureReferralCode(user);
-  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-  const inviteLink = `${frontendUrl}/register?ref=${referralCode}`;
+  const inviteLink = "/register?ref=${referralCode}";
 
   const invites = await Invite.find({ inviter: user._id })
     .populate("joinedUser", "fullName picture email")
@@ -76,8 +75,7 @@ const sendEmailInvite = asyncHandler(async (req, res) => {
   }
 
   const referralCode = await ensureReferralCode(user);
-  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-  const inviteLink = `${frontendUrl}/register?ref=${referralCode}`;
+  const inviteLink = "/register?ref=${referralCode}";
 
   // Create or update invite record
   let invite = await Invite.findOne({
@@ -116,8 +114,7 @@ const createPhoneInvite = asyncHandler(async (req, res) => {
 
   const cleanPhone = phone.trim();
   const referralCode = await ensureReferralCode(user);
-  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-  const inviteLink = `${frontendUrl}/register?ref=${referralCode}`;
+  const inviteLink = "/register?ref=${referralCode}";
 
   let invite = await Invite.findOne({
     inviter: user._id,

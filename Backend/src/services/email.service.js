@@ -27,10 +27,7 @@ const sendWelcomeEmail = async (recipientEmail, recipientName) => {
     htmlContent = htmlContent
       .replace("{{name}}", recipientName)
       .replace("{{email}}", recipientEmail)
-      .replace(
-        "{{action_url}}",
-        process.env.FRONTEND_URL || "http://localhost:5173",
-      );
+      .replace("{{action_url}}", "/");
 
     const mailOptions = {
       from: `"Dar-ul-Ameen" <${process.env.GOOGLE_USER || "darulameenglobal@gmail.com"}>`,

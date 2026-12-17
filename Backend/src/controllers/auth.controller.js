@@ -118,14 +118,7 @@ const registerController = asyncHandler(async (req, res) => {
   }
 
   // create session and generate tokens for student
-  const { accessToken, newRefreshToken } = generateAuthTokens(user);
-
-  res.cookie("refreshToken", newRefreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
+  const { accessToken, refreshToken } = generateAuthTokens(user, req, res);
 
   try {
     sendWelcomeEmail(user.email, user.fullName);
@@ -148,7 +141,7 @@ const registerController = asyncHandler(async (req, res) => {
     },
     session,
     accessToken,
-    newRefreshToken,
+    refreshToken,
   });
 });
 
@@ -183,13 +176,11 @@ const loginController = asyncHandler(async (req, res) => {
     }
   }
 
-  const { accessToken, newRefreshToken } = generateAuthTokens(user);
-  res.cookie("refreshToken", newRefreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
+  const { activeRole, accessToken, refreshToken } = await generateAuthTokens(
+    user,
+    req,
+    res,
+  );
 
   if (!user.referralCode) {
     user.referralCode = generateReferralCode(user.fullName);
@@ -209,7 +200,7 @@ const loginController = asyncHandler(async (req, res) => {
       preferredLanguage: user.preferredLanguage || "English",
       bio: user.bio || "",
       picture: user.picture,
-      role: session.activeRole,
+      role: activeRole,
       roles: user.role,
       teachingStatus: user.teachingStatus,
       isBlocked: user.isBlocked,
@@ -217,7 +208,7 @@ const loginController = asyncHandler(async (req, res) => {
       referralCode: user.referralCode,
     },
     accessToken,
-    newRefreshToken,
+    refreshToken,
   });
 });
 

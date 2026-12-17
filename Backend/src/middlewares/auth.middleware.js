@@ -27,7 +27,7 @@ const handleAuth = async (allowedRoles, req, res, next) => {
     }
 
     let session = await sessionsModel.findOne(query);
-
+/*
     // Fallback if session by decoded.sessionId was not found (e.g. legacy token)
     if (!session && decoded.sessionId) {
       const fallbackQuery = {
@@ -39,7 +39,7 @@ const handleAuth = async (allowedRoles, req, res, next) => {
       }
       session = await sessionsModel.findOne(fallbackQuery);
     }
-
+*/
     if (!session) {
       return next(
         new AppError("Unauthorized: Active role or session not found", 401),

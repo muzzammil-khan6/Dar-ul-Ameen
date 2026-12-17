@@ -54,7 +54,7 @@ const handleGoogleCallback = async ({ code, state }) => {
     { expiresIn: "10m" },
   );
 
-  const redirectUrl = `${process.env.FRONTEND_URL}/google-callback?tempToken=${encodeURIComponent(
+  const redirectUrl = `/google-callback?tempToken=${encodeURIComponent(
     tempToken,
   )}&email=${encodeURIComponent(data.email)}&name=${encodeURIComponent(
     data.name || "",
