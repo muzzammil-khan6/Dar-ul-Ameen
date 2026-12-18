@@ -4,7 +4,6 @@ const jwt = require("jsonwebtoken");
 
 //Local Modules
 const authControllers = require("../controllers/auth.controller");
-const adminControllers = require("../controllers/admin.controller");
 const authMiddleware = require("../middlewares/auth.middleware");
 const validationCheck = require("../middlewares/validationCheck");
 const {
@@ -39,7 +38,7 @@ router.get("/google/mock", (req, res) => {
     process.env.JWT_SECRET,
     { expiresIn: "15m" },
   );
-
+  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
   return res.redirect(
     `${frontendUrl}/google-callback?tempToken=${encodeURIComponent(tempToken)}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}&picture=${encodeURIComponent(picture)}`,
   );
@@ -68,11 +67,6 @@ router.post("/refreshToken", authControllers.refreshTokenController);
 // ==========================================
 // SECURE ROUTES (Requires Authentication)
 // ==========================================
-router.get(
-  "/requests",
-  authMiddleware("admin"),
-  adminControllers.requestsController,
-);
 
 router.post(
   "/logoutAll",

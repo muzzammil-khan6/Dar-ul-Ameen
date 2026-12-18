@@ -7,7 +7,9 @@ const app = express();
 
 app.use(
   cors({
-    origin: ["/"],
+    origin: [
+      process.env.FRONTEND_URL || "https://s45mkq2p-3000.inc1.devtunnels.ms",
+    ],
     credentials: true,
   }),
 );
@@ -33,6 +35,7 @@ const trialRoutes = require("./routes/trial.route");
 const chatRoutes = require("./routes/chat.route");
 const inviteRoutes = require("./routes/invite.route");
 const friendRoutes = require("./routes/friend.route");
+const publicRoutes = require("./routes/public.route");
 
 // APIs
 app.get("/api/health", (req, res) => {
@@ -61,23 +64,10 @@ app.use("/api/trials", trialRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/invites", inviteRoutes);
 app.use("/api/friends", friendRoutes);
+app.use("/api", publicRoutes);
 
-const { NotFoundError } = require("./utils/AppError");
-const errorHandler = require("./middlewares/errorHandler");
-
-// Catch-all route handler: Serve frontend SPA for non-API GET, or forward 404 AppError
-app.use((req, res, next) => {
-  if (req.method === "GET" && !req.originalUrl.startsWith("/api")) {
-    const indexPath = path.join(publicDir, "index.html");
-    const fs = require("fs");
-    if (fs.existsSync(indexPath)) {
-      return res.sendFile(indexPath);
-    }
-  }
-  next(new NotFoundError(`Route not found: ${req.originalUrl}`));
+app.get("*name", (req, res) => {
+  res.sendFile(path.join(publicDir, "index.html"));
 });
-
-// Global Error Handler
-app.use(errorHandler);
 
 module.exports = app;
