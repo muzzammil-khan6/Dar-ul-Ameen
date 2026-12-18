@@ -1,5 +1,5 @@
 
-import ComingSoon from "../../components/common/comingSoon";
+import ComingSoon from "../../components/common/ComingSoon";
 
 const ChatPage = () => {
 
