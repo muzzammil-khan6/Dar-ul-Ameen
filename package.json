@@ -1,7 +1,7 @@
 {
   "name": "darulameen",
   "scripts": {
-    "build": "cd Frontend && npm install && npm run build && cp -r dist/* ../Backend/public/",
-    "start": "cd Backend && npm start"
+    "build": "npm install --prefix Backend && npm install --prefix Frontend && npm run build --prefix Frontend && mkdir -p Backend/public && cp -r Frontend/dist/* Backend/public/",
+    "start": "npm start --prefix Backend"
   }
 }
