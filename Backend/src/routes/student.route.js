@@ -12,5 +12,6 @@ router.get("/bookings", studentControllers.getBookings);
 // Student Wallet endpoints
 router.get("/wallet", studentControllers.getStudentWallet);
 router.post("/wallet/topup", studentControllers.requestWalletTopup);
+router.post("/reviews", studentControllers.createReview);
 
 module.exports = router;

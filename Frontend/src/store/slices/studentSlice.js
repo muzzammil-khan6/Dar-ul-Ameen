@@ -109,7 +109,7 @@ export const submitReview = createAsyncThunk(
   "student/submitReview",
   async (reviewData, { rejectWithValue }) => {
     try {
-      const response = await api.post("/reviews", reviewData);
+      const response = await api.post("/student/reviews", reviewData);
       return response.data.review;
     } catch (error) {
       return rejectWithValue(

@@ -4,6 +4,7 @@ const Trial = require("../models/trial.model");
 const Auth = require("../models/auth.model");
 const Topup = require("../models/topup.model");
 const Wallet = require("../models/wallet.model");
+const Review = require("../models/review.model");
 const { emitToUser, emitToAdmin } = require("../services/socket.service");
 const { expireOverdueBookings } = require("../utils/bookingHelper");
 const asyncHandler = require("../utils/asyncHandler");
@@ -273,10 +274,71 @@ const requestWalletTopup = asyncHandler(async (req, res) => {
     topup,
   });
 });
+// POST /api/reviews - Create review (Student)
+const createReview = asyncHandler(async (req, res) => {
+  const studentId = req.user._id.toString();
+  const { bookingId, rating, comment } = req.body;
+
+  if (!bookingId || !rating || !comment) {
+    return res.status(400).json({
+      message: "Booking ID, rating (1-5), and comment are required",
+    });
+  }
+
+  const numRating = Number(rating);
+  if (!numRating || numRating < 1 || numRating > 5) {
+    return res.status(400).json({
+      message: "Rating must be between 1 and 5",
+    });
+  }
+
+  const booking = await Booking.findById(bookingId);
+  if (!booking) {
+    return res.status(404).json({ message: "Booking not found" });
+  }
+
+  if (
+    booking.student.toString() !== studentId &&
+    !req.user.role.includes("admin")
+  ) {
+    return res
+      .status(403)
+      .json({ message: "Unauthorized to review this booking" });
+  }
+
+  // Only on completed booking
+  if (booking.status !== "completed") {
+    return res.status(400).json({
+      message: "Reviews can only be given for completed bookings",
+    });
+  }
+
+  // One review per booking
+  const existing = await Review.findOne({ booking: bookingId });
+  if (existing) {
+    return res
+      .status(400)
+      .json({ message: "You have already reviewed this booking" });
+  }
+
+  const review = await Review.create({
+    booking: bookingId,
+    student: booking.student,
+    teacher: booking.teacher,
+    rating: numRating,
+    comment: comment.trim(),
+  });
+
+  return res.status(201).json({
+    message: "Review submitted successfully!",
+    review,
+  });
+});
 
 module.exports = {
   getDashboard,
   getBookings,
   getStudentWallet,
   requestWalletTopup,
+  createReview,
 };
