@@ -1,11 +1,9 @@
 const Booking = require("../models/booking.model");
 const Class = require("../models/class.model");
-const Chat = require("../models/chat.model");
 const Trial = require("../models/trial.model");
 const Auth = require("../models/auth.model");
 const Topup = require("../models/topup.model");
 const Wallet = require("../models/wallet.model");
-const Settings = require("../models/settings.model");
 const { emitToUser, emitToAdmin } = require("../services/socket.service");
 const { expireOverdueBookings } = require("../utils/bookingHelper");
 const asyncHandler = require("../utils/asyncHandler");
@@ -201,96 +199,6 @@ const getBookings = asyncHandler(async (req, res) => {
   return res.status(200).json({ bookings: enriched, total: enriched.length });
 });
 
-// GET /api/student/bookings/:id
-const getBookingDetail = asyncHandler(async (req, res) => {
-  const userId = req.user._id.toString();
-  const bookingId = req.params.id;
-
-  await expireOverdueBookings();
-
-  const booking = await Booking.findById(bookingId)
-    .populate(
-      "teacher",
-      "fullName email picture phone city country teachingStatus",
-    )
-    .populate("student", "fullName email picture phone city country");
-
-  if (!booking) {
-    // Check if this ID is a Trial
-    const trial = await Trial.findById(bookingId)
-      .populate(
-        "teacher",
-        "fullName email picture phone city country teachingStatus",
-      )
-      .populate("student", "fullName email picture phone city country");
-
-    if (trial) {
-      const isStudentTrial = trial.student?._id?.toString() === userId;
-      const isTeacherTrial = trial.teacher?._id?.toString() === userId;
-      const isAdminTrial = req.user.role.includes("admin");
-
-      if (!isStudentTrial && !isTeacherTrial && !isAdminTrial) {
-        return res.status(403).json({ message: "Access denied to this trial" });
-      }
-
-      const trialObj = trial.toObject();
-      trialObj.isTrial = true;
-      trialObj.type = "trial";
-      trialObj.totalPrice = 0;
-      trialObj.daysPerWeek = 1;
-      trialObj.startDate = trial.date;
-      trialObj.classes = [
-        {
-          _id: trial._id,
-          date: trial.date,
-          day: trial.day,
-          startTime: trial.startTime,
-          endTime: trial.endTime,
-          duration: trial.duration,
-          status: trial.status === "completed" ? "completed" : "scheduled",
-        },
-      ];
-      trialObj.chat = [];
-
-      return res.status(200).json({ booking: trialObj });
-    }
-
-    return res.status(404).json({ message: "Booking not found" });
-  }
-
-  // Security check: Only the student or teacher of this booking (or admin) can view
-  const isStudent = booking.student._id.toString() === userId;
-  const isTeacher = booking.teacher._id.toString() === userId;
-  const isAdmin = req.user.role.includes("admin");
-
-  if (!isStudent && !isTeacher && !isAdmin) {
-    return res.status(403).json({ message: "Access denied to this booking" });
-  }
-
-  const classes = await Class.find({ booking: bookingId }).sort({
-    date: 1,
-    startTime: 1,
-  });
-
-  const chatMessages = await Chat.find({ booking: bookingId })
-    .populate("sender", "fullName picture")
-    .sort({ createdAt: 1 });
-
-  const bookingObj = booking.toObject();
-
-  // VISIBILITY RULE for Student:
-  // "Student sees ONLY Total Price. Example: '1500 / week'. He never sees commission breakdown."
-  if (isStudent && !isAdmin) {
-    delete bookingObj.commission;
-    delete bookingObj.teacherShare;
-  }
-
-  bookingObj.classes = classes;
-  bookingObj.chat = chatMessages;
-
-  return res.status(200).json({ booking: bookingObj });
-});
-
 // GET /api/student/wallet - Fetch student wallet balance and history
 const getStudentWallet = asyncHandler(async (req, res) => {
   const studentId = req.user._id;
@@ -366,29 +274,9 @@ const requestWalletTopup = asyncHandler(async (req, res) => {
   });
 });
 
-// GET /api/student/payment-settings - Return platform payment settings (JazzCash, Easypaisa, Bank)
-const getPaymentSettings = asyncHandler(async (req, res) => {
-  let settings = await Settings.findOne();
-  if (!settings) {
-    settings = await Settings.create({});
-  }
-
-  return res.status(200).json({
-    jazzcashNumber: settings.jazzcashNumber || "03001234567",
-    jazzcashTitle: settings.jazzcashTitle || "Dar-ul-Ameen Official",
-    easypaisaNumber: settings.easypaisaNumber || "03451234567",
-    easypaisaTitle: settings.easypaisaTitle || "Dar-ul-Ameen Official",
-    bankName: settings.bankName || "Meezan Bank",
-    bankAccountNumber: settings.bankAccountNumber || "01020304050607",
-    bankAccountTitle: settings.bankAccountTitle || "Dar-ul-Ameen",
-  });
-});
-
 module.exports = {
   getDashboard,
   getBookings,
-  getBookingDetail,
   getStudentWallet,
   requestWalletTopup,
-  getPaymentSettings,
 };

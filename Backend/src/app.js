@@ -7,9 +7,7 @@ const app = express();
 
 app.use(
   cors({
-    origin: [
-      process.env.FRONTEND_URL || "https://s45mkq2p-3000.inc1.devtunnels.ms",
-    ],
+    origin: [process.env.FRONTEND_URL],
     credentials: true,
   }),
 );
@@ -35,7 +33,7 @@ const trialRoutes = require("./routes/trial.route");
 const chatRoutes = require("./routes/chat.route");
 const inviteRoutes = require("./routes/invite.route");
 const friendRoutes = require("./routes/friend.route");
-const publicRoutes = require("./routes/public.route");
+const allUsersRoutes = require("./routes/allUsers.route");
 
 // APIs
 app.get("/api/health", (req, res) => {
@@ -64,7 +62,7 @@ app.use("/api/trials", trialRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/invites", inviteRoutes);
 app.use("/api/friends", friendRoutes);
-app.use("/api", publicRoutes);
+app.use("/api", allUsersRoutes);
 
 app.get("*name", (req, res) => {
   res.sendFile(path.join(publicDir, "index.html"));
