@@ -28,7 +28,9 @@ const publicRoutes = require("./routes/public.route");
 const bookingRoutes = require("./routes/booking.route");
 const classRoutes = require("./routes/class.route");
 const trialRoutes = require("./routes/trial.route");
+const chatRoutes = require("./routes/chat.route");
 const inviteRoutes = require("./routes/invite.route");
+const friendRoutes = require("./routes/friend.route");
 const allUsersRoutes = require("./routes/allUsers.route");
 
 // APIs
@@ -53,7 +55,9 @@ app.use("/api/teachers", publicRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/classes", classRoutes);
 app.use("/api/trials", trialRoutes);
+app.use("/api/chat", chatRoutes);
 app.use("/api/invites", inviteRoutes);
+app.use("/api/friends", friendRoutes);
 app.use("/api", allUsersRoutes);
 
 app.get("*name", (req, res) => {
