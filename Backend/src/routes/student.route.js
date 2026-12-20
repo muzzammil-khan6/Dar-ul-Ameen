@@ -13,5 +13,6 @@ router.get("/bookings", studentControllers.getBookings);
 router.get("/wallet", studentControllers.getStudentWallet);
 router.post("/wallet/topup", studentControllers.requestWalletTopup);
 router.post("/reviews", studentControllers.createReview);
+router.post("/pay", studentControllers.payForBooking);
 
 module.exports = router;

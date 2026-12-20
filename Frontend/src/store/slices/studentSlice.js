@@ -65,7 +65,7 @@ export const payForBooking = createAsyncThunk(
   "student/payForBooking",
   async (paymentData, { rejectWithValue }) => {
     try {
-      const response = await api.post("/payments/pay", paymentData);
+      const response = await api.post("/student/pay", paymentData);
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || "Payment failed");

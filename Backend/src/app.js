@@ -24,14 +24,11 @@ const authRoutes = require("./routes/auth.route");
 const adminRoutes = require("./routes/admin.route");
 const teacherRoutes = require("./routes/teacher.route");
 const studentRoutes = require("./routes/student.route");
-const publicTeachersRoutes = require("./routes/publicTeachers.route");
+const publicRoutes = require("./routes/public.route");
 const bookingRoutes = require("./routes/booking.route");
 const classRoutes = require("./routes/class.route");
-const paymentRoutes = require("./routes/payment.route");
 const trialRoutes = require("./routes/trial.route");
-const chatRoutes = require("./routes/chat.route");
 const inviteRoutes = require("./routes/invite.route");
-const friendRoutes = require("./routes/friend.route");
 const allUsersRoutes = require("./routes/allUsers.route");
 
 // APIs
@@ -52,14 +49,11 @@ app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/teacher", teacherRoutes);
 app.use("/api/student", studentRoutes);
-app.use("/api/teachers", publicTeachersRoutes);
+app.use("/api/teachers", publicRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/classes", classRoutes);
-app.use("/api/payments", paymentRoutes);
 app.use("/api/trials", trialRoutes);
-app.use("/api/chat", chatRoutes);
 app.use("/api/invites", inviteRoutes);
-app.use("/api/friends", friendRoutes);
 app.use("/api", allUsersRoutes);
 
 app.get("*name", (req, res) => {

@@ -13,10 +13,6 @@ const asyncHandler = require("../utils/asyncHandler");
 const teachersCache = new Map();
 const TEACHERS_CACHE_TTL = 60 * 1000;
 
-function invalidatePublicTeachersCache() {
-  teachersCache.clear();
-}
-
 // GET /api/teachers - Filterable list of approved teachers
 const getTeachers = asyncHandler(async (req, res) => {
   const cacheKey = JSON.stringify({
@@ -580,5 +576,4 @@ const getTeacherById = asyncHandler(async (req, res) => {
 module.exports = {
   getTeachers,
   getTeacherById,
-  invalidatePublicTeachersCache,
 };
