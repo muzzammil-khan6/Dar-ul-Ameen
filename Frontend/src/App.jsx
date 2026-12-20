@@ -125,8 +125,12 @@ export default function App() {
           dispatch(getMyProfile());
         })
         .catch(() => {
-          dispatch(forceLogout());
-          disconnectSocket();
+          // Log out only if the refresh token was rejected (and removed).
+          // Transient network/5xx failures keep the session.
+          if (!localStorage.getItem("refreshToken")) {
+            dispatch(forceLogout());
+            disconnectSocket();
+          }
         });
       return;
     }

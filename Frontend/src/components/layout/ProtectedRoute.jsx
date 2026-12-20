@@ -12,6 +12,7 @@ import LoadingState from "../common/LoadingState";
 export default function ProtectedRoute({ allowedRoles }) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
+  const [refreshRetryWait, setRefreshRetryWait] = useState(false);
   const [profileAttempted, setProfileAttempted] = useState(false);
 
   const location = useLocation();
@@ -34,7 +35,8 @@ export default function ProtectedRoute({ allowedRoles }) {
       !activeAccessToken &&
       storedRefreshToken &&
       !isRefreshing &&
-      !refreshFailed
+      !refreshFailed &&
+      !refreshRetryWait
     ) {
       setIsRefreshing(true);
       dispatch(refreshAccessToken())
@@ -44,7 +46,13 @@ export default function ProtectedRoute({ allowedRoles }) {
           setProfileAttempted(true);
         })
         .catch(() => {
-          setRefreshFailed(true);
+          // Refresh token rejected by the server (and removed) -> log out.
+          // Otherwise it was a transient failure: retry later, stay logged in.
+          if (!localStorage.getItem("refreshToken")) {
+            setRefreshFailed(true);
+          } else {
+            setRefreshRetryWait(true);
+          }
         })
         .finally(() => {
           setIsRefreshing(false);
@@ -55,8 +63,16 @@ export default function ProtectedRoute({ allowedRoles }) {
     storedRefreshToken,
     isRefreshing,
     refreshFailed,
+    refreshRetryWait,
     dispatch,
   ]);
+
+  // Retry a transiently failed refresh after a short delay
+  useEffect(() => {
+    if (!refreshRetryWait) return undefined;
+    const timer = setTimeout(() => setRefreshRetryWait(false), 5000);
+    return () => clearTimeout(timer);
+  }, [refreshRetryWait]);
 
   // 2. Fetch profile if access token exists on page reload, but user object is missing
   useEffect(() => {

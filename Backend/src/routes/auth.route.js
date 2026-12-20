@@ -4,7 +4,6 @@ const jwt = require("jsonwebtoken");
 
 //Local Modules
 const authControllers = require("../controllers/auth.controller");
-const authMiddleware = require("../middlewares/auth.middleware");
 const validationCheck = require("../middlewares/validationCheck");
 const {
   registerValidation,
@@ -61,45 +60,6 @@ router.post(
   authControllers.loginController,
 );
 
-router.all("/refresh-token", authControllers.refreshTokenController);
 router.post("/refreshToken", authControllers.refreshTokenController);
-
-// ==========================================
-// SECURE ROUTES (Requires Authentication)
-// ==========================================
-
-router.post(
-  "/logoutAll",
-  authMiddleware("teacher", "student", "admin"),
-  authControllers.logoutAllController,
-);
-
-router.get(
-  "/my-profile",
-  authMiddleware("teacher", "student", "admin"),
-  authControllers.myProfileController,
-);
-router.get(
-  "/myProfile",
-  authMiddleware("teacher", "student", "admin"),
-  authControllers.myProfileController,
-);
-
-router.post(
-  "/update-profile",
-  authMiddleware("teacher", "student", "admin"),
-  authControllers.updateProfileController,
-);
-router.put(
-  "/profile",
-  authMiddleware("teacher", "student", "admin"),
-  authControllers.updateProfileController,
-);
-
-router.put(
-  "/change-role",
-  authMiddleware("teacher", "student", "admin"),
-  authControllers.changeActiveRoleController,
-);
 
 module.exports = router;

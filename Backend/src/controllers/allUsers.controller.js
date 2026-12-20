@@ -1,4 +1,5 @@
 const asyncHandler = require("../utils/asyncHandler");
+const sessionModel = require("../models/sessions.model");
 const Rate = require("../models/rate.model");
 const Subject = require("../models/subject.model");
 const Class = require("../models/class.model");
@@ -7,6 +8,257 @@ const Trial = require("../models/trial.model");
 const Chat = require("../models/chat.model");
 const Settings = require("../models/settings.model");
 const { expireOverdueBookings } = require("../utils/bookingHelper");
+
+// 1. logout - Logout from one device
+// POST /api/auth/logout
+const logoutController = asyncHandler(async (req, res) => {
+  const user = req.user;
+
+  const logoutQuery = {
+    userID: user._id,
+    revoked: false,
+  };
+  if (req.session?._id) {
+    logoutQuery._id = req.session._id;
+  } else {
+    logoutQuery.ip = req.ip;
+    logoutQuery.userAgent = req.headers["user-agent"];
+  }
+
+  await sessionModel.findOneAndUpdate(logoutQuery, {
+    revoked: true,
+  });
+
+  res.clearCookie("refreshToken");
+  res.status(200).json({ message: "User logged out successfully" });
+});
+
+// 2. logoutAll - Logout from all devices
+// POST /api/auth/logoutAll
+const logoutAllController = asyncHandler(async (req, res) => {
+  const user = req.user;
+
+  await sessionModel.updateMany(
+    {
+      userID: user._id,
+      revoked: false,
+    },
+    { revoked: true },
+  );
+
+  res.clearCookie("refreshToken");
+
+  res
+    .status(200)
+    .json({ message: "User logged out from all sessions successfully" });
+});
+
+// 3. changeRole - Change role later (Student <-> Teacher). Admin role cannot be changed. After changeRole, generate a new token.
+// PUT /api/auth/change-role
+const changeActiveRoleController = asyncHandler(async (req, res) => {
+  const user = req.user;
+  const targetRole = req.query.role || req.body.role;
+
+  if (!["student", "teacher"].includes(targetRole)) {
+    return res.status(400).json({ message: "Role missing or invalid" });
+  }
+
+  if (user.role.includes("admin") || targetRole === "admin") {
+    return res.status(403).json({ message: "Admin role cannot be changed" });
+  }
+
+  // If user does not have this role yet, add it
+  if (!user.role.includes(targetRole)) {
+    user.role.push(targetRole);
+    if (targetRole === "teacher") {
+      user.teachingStatus = "pending";
+    }
+    await user.save();
+  }
+
+  let rejectionNotice = null;
+  if (targetRole === "teacher" && user.teachingStatus === "rejected") {
+    return res.status(403).json({
+      message:
+        "Your application for the teaching role has been rejected by the admin. You can only use student features.",
+    });
+  }
+
+  const sessionQuery = {
+    userID: user._id,
+    revoked: false,
+  };
+  if (req.session?._id) {
+    sessionQuery._id = req.session._id;
+  }
+
+  let session = await sessionModel.findOneAndUpdate(
+    sessionQuery,
+    { activeRole: targetRole },
+    { returnDocument: "after" },
+  );
+
+  if (!session) {
+    session = await sessionModel.create({
+      userID: user._id,
+      refreshTokenHash: "placeholder",
+      ip: req.ip || "127.0.0.1",
+      userAgent: req.headers["user-agent"] || "unknown",
+      activeRole: targetRole,
+    });
+  }
+
+  const accessToken = jwt.sign(
+    {
+      Id: user._id,
+      sessionId: session._id,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: "15m" },
+  );
+
+  const refreshToken = jwt.sign(
+    {
+      Id: user._id,
+      sessionId: session._id,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" },
+  );
+  session.refreshTokenHash = await bcrypt.hash(refreshToken, 10);
+  await session.save();
+
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  res.status(200).json({
+    message: "Role successfully changed",
+    rejectionNotice,
+    accessToken,
+    refreshToken,
+    session,
+    user: {
+      id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone || user.phoneNumber || "",
+      city: user.city || "",
+      country: user.country || "",
+      preferredLanguage: user.preferredLanguage || "English",
+      bio: user.bio || "",
+      picture: user.picture,
+      role: targetRole,
+      roles: user.role,
+      teachingStatus: user.teachingStatus,
+      isBlocked: user.isBlocked,
+      studentWallet: user.studentWallet || 0,
+      referralCode: user.referralCode,
+    },
+  });
+});
+
+// 4. myProfile - Get my profile
+// GET /api/auth/my-profile
+const myProfileController = asyncHandler(async (req, res) => {
+  const user = req.user;
+
+  res.status(200).json({
+    message: "Profile Successfully fetched",
+    user: {
+      id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone || user.phoneNumber || "",
+      city: user.city || "",
+      country: user.country || "",
+      preferredLanguage: user.preferredLanguage || "English",
+      bio: user.bio || "",
+      picture: user.picture,
+      role: req.session ? req.session.activeRole : user.role[0],
+      roles: user.role,
+      teachingStatus: user.teachingStatus,
+      isBlocked: user.isBlocked,
+      studentWallet: user.studentWallet || 0,
+      referralCode: user.referralCode,
+    },
+  });
+});
+
+// 5. updateProfile - Update profile (bio, photo, etc.)
+// POST /api/auth/update-profile
+const updateProfileController = asyncHandler(async (req, res) => {
+  const user = await authModel.findById(req.user._id).select("+password");
+  if (!user) {
+    return res.status(404).json({ message: "User account not found" });
+  }
+
+  const {
+    fullName,
+    phone,
+    phoneNumber,
+    city,
+    country,
+    preferredLanguage,
+    bio,
+    picture,
+    previousPassword,
+    newPassword,
+  } = req.body;
+
+  if (previousPassword || newPassword) {
+    if (!previousPassword || !newPassword) {
+      return res.status(400).json({
+        message:
+          "Both previous and new passwords are required to change password",
+      });
+    }
+
+    const isMatch = await bcrypt.compare(previousPassword, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: "Invalid previous password" });
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+  }
+
+  if (fullName) user.fullName = fullName;
+  if (phone || phoneNumber) {
+    user.phone = phone || phoneNumber;
+    user.phoneNumber = phone || phoneNumber;
+  }
+  if (city !== undefined) user.city = city;
+  if (country !== undefined) user.country = country;
+  if (preferredLanguage) user.preferredLanguage = preferredLanguage;
+  if (bio !== undefined) user.bio = bio;
+  if (picture) user.picture = picture;
+
+  await user.save();
+
+  res.status(200).json({
+    message: "Profile Successfully updated",
+    user: {
+      id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      city: user.city,
+      country: user.country,
+      preferredLanguage: user.preferredLanguage,
+      bio: user.bio,
+      picture: user.picture,
+      role: req.session ? req.session.activeRole : user.role[0],
+      roles: user.role,
+      teachingStatus: user.teachingStatus,
+      isBlocked: user.isBlocked,
+      studentWallet: user.studentWallet || 0,
+      referralCode: user.referralCode,
+    },
+  });
+});
 
 // GET /api/admin/subjects
 const getSubjectsController = asyncHandler(async (req, res) => {
@@ -152,6 +404,11 @@ const getPaymentSettings = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  logoutController,
+  logoutAllController,
+  myProfileController,
+  updateProfileController,
+  changeActiveRoleController,
   getRatesController,
   getSubjectsController,
   getBookingDetail,

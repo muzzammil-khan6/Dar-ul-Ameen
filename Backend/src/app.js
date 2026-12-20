@@ -47,18 +47,19 @@ app.get("/api/health", (req, res) => {
     ][mongoose.connection.readyState],
   });
 });
+
+app.use("/api", publicRoutes);
+app.use("/api", allUsersRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/teacher", teacherRoutes);
 app.use("/api/student", studentRoutes);
-app.use("/api/teachers", publicRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/classes", classRoutes);
 app.use("/api/trials", trialRoutes);
-app.use("/api/chat", chatRoutes);
 app.use("/api/invites", inviteRoutes);
 app.use("/api/friends", friendRoutes);
-app.use("/api", allUsersRoutes);
+app.use("/api/chat", chatRoutes);
 
 app.get("*name", (req, res) => {
   res.sendFile(path.join(publicDir, "index.html"));

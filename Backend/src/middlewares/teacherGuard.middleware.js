@@ -37,7 +37,8 @@ const teacherApprovalMiddleware = (req, res, next) => {
 
     next();
   } catch (error) {
-    next(new AppError("Invalid role or unauthorized", 401));
+    // Unexpected failure -> server error, not an auth failure (401 would log the user out)
+    next(error);
   }
 };
 

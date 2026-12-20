@@ -54,10 +54,17 @@ export const regenerateAccessToken = async () => {
       throw new Error("Failed to receive new access token");
     })
     .catch((error) => {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("darulameen:logout"));
+      // Only log out when the server explicitly rejects the refresh token
+      // (invalid / expired / revoked). Network errors, timeouts and 5xx
+      // (e.g. backend restarting) are transient: keep the tokens so the user
+      // stays logged in and the next request can retry the refresh.
+      const status = error.response?.status;
+      if (status === 401 || status === 403) {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("darulameen:logout"));
+        }
       }
       throw error;
     })

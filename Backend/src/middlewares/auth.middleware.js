@@ -13,6 +13,8 @@ const handleAuth = async (allowedRoles, req, res, next) => {
 
     const decoded = jwt.verify(accessToken, process.env.JWT_SECRET);
 
+    const hasRoleRestriction = Boolean(allowedRoles && allowedRoles.length > 0);
+
     const query = {
       userID: decoded.Id,
       revoked: false,
@@ -20,13 +22,15 @@ const handleAuth = async (allowedRoles, req, res, next) => {
 
     if (decoded.sessionId) {
       query._id = decoded.sessionId;
-    }
-
-    if (allowedRoles && allowedRoles.length > 0) {
+    } else if (hasRoleRestriction) {
+      // Legacy tokens without a sessionId: pick a session matching the role
       query.activeRole = { $in: allowedRoles };
     }
 
-    let session = await sessionsModel.findOne(query);
+    // The role is checked AFTER the session lookup so that a role mismatch
+    // (403) is not confused with a missing/revoked session (401). The client
+    // treats 401 as "session dead -> log out", but a role mismatch must not.
+    const session = await sessionsModel.findOne(query);
 /*
     // Fallback if session by decoded.sessionId was not found (e.g. legacy token)
     if (!session && decoded.sessionId) {
@@ -42,7 +46,20 @@ const handleAuth = async (allowedRoles, req, res, next) => {
 */
     if (!session) {
       return next(
-        new AppError("Unauthorized: Active role or session not found", 401),
+        new AppError("Unauthorized: Session not found or revoked", 401),
+      );
+    }
+
+    if (
+      hasRoleRestriction &&
+      decoded.sessionId &&
+      !allowedRoles.includes(session.activeRole)
+    ) {
+      return next(
+        new AppError(
+          "Access denied: your active role cannot access this resource",
+          403,
+        ),
       );
     }
 
@@ -73,7 +90,16 @@ const handleAuth = async (allowedRoles, req, res, next) => {
 
     return next();
   } catch (error) {
-    return next(new AppError("Invalid token or role unauthorized", 401));
+    // Only genuine token problems are 401. Anything else (e.g. a MongoDB
+    // timeout/disconnect) is a server error and must not log the user out.
+    if (
+      ["JsonWebTokenError", "TokenExpiredError", "NotBeforeError"].includes(
+        error.name,
+      )
+    ) {
+      return next(new AppError("Invalid or expired token", 401));
+    }
+    return next(error);
   }
 };
 

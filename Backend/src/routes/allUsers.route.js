@@ -6,6 +6,15 @@ const authMiddleware = require("../middlewares/auth.middleware");
 
 router.use(authMiddleware());
 
+router.post("/auth/logout", allUsersControllers.logoutController);
+router.post("/auth/logoutAll", allUsersControllers.logoutAllController);
+router.get("/auth/my-profile", allUsersControllers.myProfileController);
+router.put("/auth/change-role", allUsersControllers.changeActiveRoleController);
+router.post(
+  "/auth/update-profile",
+  allUsersControllers.updateProfileController,
+);
+
 router.get("/admin/subjects", allUsersControllers.getSubjectsController);
 router.get("/admin/rates", allUsersControllers.getRatesController);
 

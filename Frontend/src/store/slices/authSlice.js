@@ -351,14 +351,23 @@ const authSlice = createSlice({
         state.isError = false;
       })
       .addCase(refreshAccessToken.rejected, (state, action) => {
-        state.user = null;
-        state.token = null;
-        state.activeRole = null;
         state.isLoading = false;
         state.isError = true;
         state.message = action.payload || "Session expired";
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
+        // regenerateAccessToken() already removes the tokens when the server
+        // rejects them. If a refresh token is still stored, the failure was
+        // transient (network/5xx) so keep the user logged in.
+        const storedRefreshToken =
+          typeof window !== "undefined"
+            ? localStorage.getItem("refreshToken")
+            : null;
+        if (!storedRefreshToken) {
+          state.user = null;
+          state.token = null;
+          state.activeRole = null;
+          localStorage.removeItem("accessToken");
+          localStorage.removeItem("refreshToken");
+        }
       })
 
       // PROFILE
