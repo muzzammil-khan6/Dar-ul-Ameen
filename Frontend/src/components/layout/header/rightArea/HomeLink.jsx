@@ -1,5 +1,4 @@
-import { memo } from 'react'
-import Button from '../../../../common/Button'
+import Button from '../../../common/Button'
 import { Link } from 'react-router-dom'
 
 const HomeLink = () => {
@@ -12,4 +11,4 @@ const HomeLink = () => {
   )
 }
 
-export default memo(HomeLink)
+export default HomeLink

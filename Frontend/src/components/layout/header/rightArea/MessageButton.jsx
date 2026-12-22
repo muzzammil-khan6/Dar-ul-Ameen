@@ -1,5 +1,4 @@
 import { MessageSquare } from 'lucide-react';
-import { memo } from 'react'
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 
@@ -26,4 +25,4 @@ const MessageButton = () => {
   )
 }
 
-export default memo(MessageButton)
+export default MessageButton

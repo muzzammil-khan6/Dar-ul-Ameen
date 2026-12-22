@@ -141,7 +141,7 @@ export default function ProtectedRoute({ allowedRoles }) {
   }
 
   return (
-    <div className="w-[95%] my-4 mx-8">
+    <div className="w-[92%] my-4 mx-4 sm:mx-8">
       <Outlet />
     </div>
   );

@@ -1,6 +1,5 @@
-import { memo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom';
-import Button from '../../../../common/Button';
+import Button from '../../../common/Button';
 import { useTranslation } from 'react-i18next';
 
 const LoginButton = () => {
@@ -34,4 +33,4 @@ const LoginButton = () => {
   )
 }
 
-export default memo(LoginButton)
+export default LoginButton

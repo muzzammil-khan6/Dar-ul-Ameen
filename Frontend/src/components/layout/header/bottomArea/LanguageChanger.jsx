@@ -1,5 +1,3 @@
-
-import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const Languages = () => { 
@@ -39,4 +37,4 @@ const Languages = () => {
   )
 }
 
-export default memo(Languages)
+export default Languages

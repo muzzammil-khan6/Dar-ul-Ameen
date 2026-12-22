@@ -1,4 +1,3 @@
-import React, { memo } from 'react'
 import { Link } from 'react-router-dom'
 
 const Logo = () => {
@@ -16,4 +15,4 @@ const Logo = () => {
   )
 }
 
-export default memo(Logo)
+export default Logo

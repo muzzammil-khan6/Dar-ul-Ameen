@@ -1,4 +1,3 @@
-import { memo, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 const HomeLinks = () => {
@@ -37,4 +36,4 @@ const HomeLinks = () => {
     </nav>
   )
 }
-export default memo(HomeLinks)
+export default HomeLinks

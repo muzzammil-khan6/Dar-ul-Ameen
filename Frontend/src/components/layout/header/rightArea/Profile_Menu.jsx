@@ -1,7 +1,7 @@
-import { memo, useEffect, useRef, useState } from 'react'
-import ProfilePic from './profilePic/ProfilePic';
-import ProfileName from './profileName/ProfileName';
-import Menu from './menu/menu';
+import { useEffect, useRef, useState } from 'react'
+import ProfilePic from './profile&menu/profilePic/ProfilePic';
+import ProfileName from './profile&menu/profileName/ProfileName';
+import Menu from './profile&menu/menu/menu';
 
 const Profile_Menu = () => {
 
@@ -37,4 +37,4 @@ const Profile_Menu = () => {
   )
 }
 
-export default memo(Profile_Menu)
+export default Profile_Menu

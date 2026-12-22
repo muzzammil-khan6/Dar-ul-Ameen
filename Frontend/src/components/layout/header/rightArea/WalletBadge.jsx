@@ -1,6 +1,5 @@
 import { Wallet } from 'lucide-react'
-import { memo } from 'react'
-import PriceText from '../../../../atoms/PriceText'
+import PriceText from '../../../atoms/PriceText'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
@@ -31,4 +30,4 @@ const WalletBadge = () => {
   )
 }
 
-export default memo(WalletBadge)
+export default WalletBadge
