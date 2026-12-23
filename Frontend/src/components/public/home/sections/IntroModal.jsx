@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Button from "../../../common/Button";
 import { X, CheckCircle2 } from "lucide-react";
 

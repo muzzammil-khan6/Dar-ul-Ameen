@@ -1,9 +1,7 @@
-// Job: Responsive dashboard sidebar navigation organism for Student, Teacher, and Admin portals
-import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import Logo from "../Logo";
+import Logo from "../../Logo";
 import {
   LayoutDashboard,
   BookOpen,

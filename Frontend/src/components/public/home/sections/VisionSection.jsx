@@ -1,4 +1,6 @@
-import React from "react";
+import gsap from "gsap";
+import { useLayoutEffect, useRef } from "react";
+import { useSelector } from "react-redux";
 
 const visionAreas = [
   {
@@ -22,10 +24,68 @@ const visionAreas = [
 ];
 
 export default function VisionSection() {
+  
+  const { user } = useSelector((state) => state.auth || {});
+  const heroRef = useRef(null);
+
+  useLayoutEffect(() => {
+  if (!heroRef.current || user) return;
+
+  const mm = gsap.matchMedia();
+
+  // Desktop / Tablet (768px aur upar)
+  mm.add("(min-width: 768px)", () => {
+    const items = gsap.utils.toArray(".hero-animate", heroRef.current);
+    if (!items.length) return;
+
+    gsap.set(items, { x: -120, opacity: 0 });
+
+    gsap.to(items, {
+      x: 0,
+      opacity: 1,
+      duration: 0.5,
+      stagger: 0.2,
+      ease: "none",
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: heroRef.current,
+        start: "top 90%",
+        end: "top 30%",
+        scrub: 0.4,
+      },
+    });
+  });
+
+  // Mobile (768px se neeche): Har item apni scroll position par animate hoga
+  mm.add("(max-width: 767px)", () => {
+    const items = gsap.utils.toArray(".hero-animate", heroRef.current);
+
+    items.forEach((item) => {
+      gsap.set(item, { x: -32, opacity: 0 });
+
+      gsap.to(item, {
+        x: 0,
+        opacity: 1,
+        ease: "none",
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: item,
+          start: "top 92%",
+          end: "top 65%",
+          scrub: 0.4,
+        },
+      });
+    });
+  });
+
+  return () => mm.revert();
+}, [user]);
+
+  
   return (
-    <section id="vision" className="bg-sage border-b border-border my-8 py-8">
+    <section ref={heroRef} id="vision" className="bg-sage border-b border-border my-2 py-2">
       <div className="w-full mx-auto px-4">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div className="hero-animate flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-charcoal leading-tight">
               A beginning with room to grow.
@@ -49,9 +109,9 @@ export default function VisionSection() {
                 src={area.image}
                 alt={`${area.title} learning activity`}
                 loading="lazy"
-                className="h-56 sm:h-64 w-full object-cover rounded-lg select-none"
+                className="hero-animate h-56 sm:h-64 w-full object-cover rounded-lg select-none"
               />
-              <div className="space-y-1.5">
+              <div className="hero-animate space-y-1.5">
                 <h3 className="text-xl font-bold text-primary">
                   {area.title}
                 </h3>

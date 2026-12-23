@@ -2,7 +2,7 @@ import { useEffect, Suspense, lazy, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import RealtimeManager from "./utils/RealtimeManager";
-import Sidebar from "./components/organisms/Sidebar";
+import Sidebar from "./components/layout/sidebar/Sidebar";
 import Header from "./components/layout/header/Header";
 import Footer from "./components/layout/footer/Footer";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
@@ -150,6 +150,7 @@ export default function App() {
     return "/student/dashboard";
   };
 
+  
   return (
     <ToastProvider>
       <Router>

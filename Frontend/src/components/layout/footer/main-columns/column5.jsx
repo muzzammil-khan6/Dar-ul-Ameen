@@ -1,4 +1,3 @@
-import { memo } from 'react'
 import { Link } from 'react-router-dom'
 
 const column5 = () => {
@@ -31,4 +30,4 @@ const column5 = () => {
   )
 }
 
-export default memo(column5)
+export default column5

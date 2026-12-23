@@ -2,7 +2,7 @@ import Button from "../../../common/Button";
 
 import { Link, useNavigate } from "react-router-dom";
 
-export default function FinalCtaSection({ onOpenIntroModal }) {
+export default function FinalCtaSection() {
   
   const navigate = useNavigate();
   return (

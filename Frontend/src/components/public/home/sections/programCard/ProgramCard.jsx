@@ -1,5 +1,5 @@
 
-export default function ProgramCard({ program, onExplore }) {
+export default function ProgramCard({ program, onExplore, className }) {
   return (
     <article className="bg-white border border-border rounded-xl overflow-hidden hover:-translate-y-1 hover:shadow-md transition-all duration-200 flex flex-col justify-between">
       <div>
@@ -7,9 +7,9 @@ export default function ProgramCard({ program, onExplore }) {
           src={program.image}
           alt={program.name}
           loading="lazy"
-          className="h-56 sm:h-60 w-full object-cover select-none"
+          className={`${className} h-56 sm:h-60 w-full object-cover select-none`}
         />
-        <div className="px-6 pt-3 space-y-2">
+        <div className={`${className} px-6 pt-3 space-y-2`}>
           <p className="text-xs font-semibold text-muted uppercase tracking-wider">
             {program.level} · Live + Practice
           </p>

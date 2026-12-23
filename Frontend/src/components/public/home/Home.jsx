@@ -6,23 +6,75 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-import HeroSection from "./heroSection/HeroSection";
-import ProgramsSection from "./programsSection/ProgramsSection";
-import HowItWorksSection from "./howItWorksSection/HowItWorksSection";
-import FeaturesSection from "./featuresSection/FeaturesSection";
-import FamilyLearningSection from "./familyLearningSection/FamilyLearningSection";
-import TeachersSection from "./teachersSection/TeachersSection";
-import ScheduleSection from "./scheduleSection/ScheduleSection";
-import VisionSection from "./visionSection/VisionSection";
-import FaqSection from "./faqSection/FaqSection";
-import FinalCtaSection from "./finalCtaSection/FinalCtaSection";
-import IntroModal from "./introModel/IntroModal";
+import HeroSection from "./sections/HeroSection";
+import ProgramsSection from "./sections/ProgramsSection";
+import HowItWorksSection from "./sections/HowItWorksSection";
+import FeaturesSection from "./sections/FeaturesSection";
+import FamilyLearningSection from "./sections/FamilyLearningSection";
+import TeachersSection from "./sections/TeachersSection";
+import ScheduleSection from "./sections/ScheduleSection";
+import VisionSection from "./sections/VisionSection";
+import FaqSection from "./sections/FaqSection";
+import FinalCtaSection from "./sections/FinalCtaSection";
+import IntroModal from "./sections/IntroModal";
 
 export default function Home() {
   const { user, activeRole } = useSelector((state) => state.auth || {});
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalData, setModalData] = useState({ type: "intro" });
+
+  // useEffect(() => {
+  //   // Saare elements jinko class "reveal" di hogi, unko animate karo
+  //   const elements = gsap.utils.toArray(".reveal");
+
+  //   elements.forEach((el) => {
+  //     gsap.fromTo(
+  //       el,
+  //       { y: 100, opacity: 0 }, // Shuru me left + gaib
+  //       {
+  //         y: 0,
+  //         opacity: 1,
+  //         ease: "power3.out",
+  //         scrollTrigger: {
+  //           trigger: el,
+  //           start: "top 100%", // Jab Section screen ke 90% par aaye to chalao
+  //           end: "top 20%",
+  //           scrub: true, // Sirf ek baar chalega, baar-baar nahi,
+  //         },
+  //       },
+  //     );
+  //   });
+  // }, []);
+  // ScrollTrigger.getAll().forEach((t) => t.kill());
+
+  useEffect(() => {
+    if (user) return;
+
+    const ctx = gsap.context(() => {
+      const elements = gsap.utils.toArray(".reveal");
+
+      elements.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { y: 60, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 95%",
+              end: "top 65%",
+              scrub: 0.4,
+            },
+          }
+        );
+      });
+    });
+
+    return () => ctx.revert();
+  }, [user]);
 
   // Home page is reserved exclusively for unauthenticated visitors
   if (user) {
@@ -37,31 +89,6 @@ export default function Home() {
     return <Navigate to="/student/dashboard" replace />;
   }
 
-  useEffect(() => {
-    // Saare elements jinko class "reveal" di hogi, unko animate karo
-    const elements = gsap.utils.toArray(".reveal");
-
-    elements.forEach((el) => {
-      gsap.fromTo(
-        el,
-        { x: -1000, opacity: 0 }, // Shuru me left + gaib
-        {
-          x: 0,
-          opacity: 1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 85%", // Jab Section screen ke 90% par aaye to chalao
-            end: "top 40%",
-            scrub: true, // Sirf ek baar chalega, baar-baar nahi,
-            //onEnter: () => console.log("entered")
-          },
-        },
-      );
-    });
-  }, []);
-
-  ScrollTrigger.getAll().forEach((t) => t.kill());
 
   const handleOpenModal = (type = "intro", program = null) => {
     setModalData({ type, program });

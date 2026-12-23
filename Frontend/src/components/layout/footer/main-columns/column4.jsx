@@ -1,5 +1,3 @@
-import { memo }  from 'react'
-
 const column4 = () => {
   return (
     <div className="px-8 flex flex-col gap-4">
@@ -30,4 +28,4 @@ const column4 = () => {
   )
 }
 
-export default memo(column4)
+export default column4

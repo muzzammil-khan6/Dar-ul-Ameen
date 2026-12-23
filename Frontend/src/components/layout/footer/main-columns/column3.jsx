@@ -1,4 +1,3 @@
-import {memo} from 'react'
 
  const column3 = () => {
   return (
@@ -36,4 +35,4 @@ import {memo} from 'react'
   )
 }
 
-export default memo(column3)
+export default column3

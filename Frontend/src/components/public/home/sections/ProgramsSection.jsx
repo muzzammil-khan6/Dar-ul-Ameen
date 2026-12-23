@@ -1,4 +1,7 @@
+import { useLayoutEffect, useRef } from "react";
 import ProgramCard from "./programCard/ProgramCard";
+import gsap from "gsap";
+import { useSelector } from "react-redux";
 
 export const defaultPrograms = [
   {
@@ -24,19 +27,79 @@ export const defaultPrograms = [
   },
 ];
 
+
+
 export default function ProgramsSection({ onExploreProgram }) {
+  
+  const { user } = useSelector((state) => state.auth || {});
+
+  const heroRef = useRef(null);
+  useLayoutEffect(() => {
+  if (!heroRef.current || user) return;
+
+  const mm = gsap.matchMedia();
+
+  // Desktop / Tablet (768px aur upar)
+  mm.add("(min-width: 768px)", () => {
+    const items = gsap.utils.toArray(".hero-animate", heroRef.current);
+    if (!items.length) return;
+
+    gsap.set(items, { x: -120, opacity: 0 });
+
+    gsap.to(items, {
+      x: 0,
+      opacity: 1,
+      duration: 0.5,
+      stagger: 0.2,
+      ease: "none",
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: heroRef.current,
+        start: "top 90%",
+        end: "top 30%",
+        scrub: 0.4,
+      },
+    });
+  });
+
+  // Mobile (768px se neeche): Har item apni scroll position par animate hoga
+  mm.add("(max-width: 767px)", () => {
+    const items = gsap.utils.toArray(".hero-animate", heroRef.current);
+
+    items.forEach((item) => {
+      gsap.set(item, { x: -32, opacity: 0 });
+
+      gsap.to(item, {
+        x: 0,
+        opacity: 1,
+        ease: "none",
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: item,
+          start: "top 92%",
+          end: "top 65%",
+          scrub: 0.4,
+        },
+      });
+    });
+  });
+
+  return () => mm.revert();
+}, [user]);
+
+
   return (
-    <section id="programs" className="w-full px-4 bg-white border-b border-border py-8 my-8">  
+    <section id="programs" ref={heroRef} className="w-full px-4 bg-white border-b border-border py-2 my-2">  
       {/* Section Heading */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 items-end mb-4">
-        <div className="lg:col-span-7">
+        <div className="hero-animate lg:col-span-7">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-charcoal leading-tight">
             A strong foundation,
             <br className="hidden sm:inline" />
             at their pace.
           </h2>
         </div>
-        <div className="lg:col-span-5">
+        <div className="hero-animate lg:col-span-5">
           <p className="text-base sm:text-lg text-muted leading-relaxed">
             Thoughtful starting points for your child’s Quran journey. Live guidance, with space to practise.
           </p>
@@ -49,6 +112,7 @@ export default function ProgramsSection({ onExploreProgram }) {
             key={prog.id}
             program={prog}
             onExplore={onExploreProgram}
+            className={"hero-animate"}
           />
         ))}
       </div>

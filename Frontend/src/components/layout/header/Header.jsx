@@ -71,7 +71,7 @@ const Header = ({ menuOpen, setMenuOpen }) => {
                   </div>
                 }
             </div>
-
+          </div>
 
           {/* BOTTOM AREA: Dropdown */}
             {!isAuthenticated && 
@@ -85,7 +85,6 @@ const Header = ({ menuOpen, setMenuOpen }) => {
                 </div>
               )
             }
-          </div>
         </div>  
       </header>   
     </div> 

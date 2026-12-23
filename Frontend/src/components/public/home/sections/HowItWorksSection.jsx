@@ -1,5 +1,6 @@
-import { useState } from "react";
-import Button from "../../../common/Button";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
+import gsap from "gsap";
 
 const steps = [
   {
@@ -21,11 +22,67 @@ const steps = [
 
 export default function HowItWorksSection({ onOpenIntroModal }) {
   const [activeStep, setActiveStep] = useState(0);
+  const { user } = useSelector((state) => state.auth || {});
+
+  const heroRef = useRef(null);
+  useLayoutEffect(() => {
+  if (!heroRef.current || user) return;
+
+  const mm = gsap.matchMedia();
+
+  // Desktop / Tablet (768px aur upar)
+  mm.add("(min-width: 768px)", () => {
+    const items = gsap.utils.toArray(".hero-animate", heroRef.current);
+    if (!items.length) return;
+
+    gsap.set(items, { x: -120, opacity: 0 });
+
+    gsap.to(items, {
+      x: 0,
+      opacity: 1,
+      duration: 0.5,
+      stagger: 0.2,
+      ease: "none",
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: heroRef.current,
+        start: "top 90%",
+        end: "top 30%",
+        scrub: 0.4,
+      },
+    });
+  });
+
+  // Mobile (768px se neeche): Har item apni scroll position par animate hoga
+  mm.add("(max-width: 767px)", () => {
+    const items = gsap.utils.toArray(".hero-animate", heroRef.current);
+
+    items.forEach((item) => {
+      gsap.set(item, { x: -32, opacity: 0 });
+
+      gsap.to(item, {
+        x: 0,
+        opacity: 1,
+        ease: "none",
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: item,
+          start: "top 92%",
+          end: "top 65%",
+          scrub: 0.4,
+        },
+      });
+    });
+  });
+
+  return () => mm.revert();
+}, [user]);
+
 
   return (
-    <section id="how-it-works" className="bg-sage border-b border-border py-8 my-8">
+    <section id="how-it-works" ref={heroRef} className="bg-sage border-b border-border py-2 my-2">
       <div className="w-full px-4">
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-charcoal leading-tight mb-8">
+        <h2 className="hero-animate text-3xl sm:text-4xl lg:text-5xl font-bold text-charcoal leading-tight mb-8">
           A simple rhythm.
           <br />
           Meaningful progress.
@@ -33,7 +90,7 @@ export default function HowItWorksSection({ onOpenIntroModal }) {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Panel: Dynamic Visual per Step */}
-          <div className="lg:col-span-7">
+          <div className="hero-animate z-10 lg:col-span-7">
             {activeStep === 0 && (
               <div className="relative h-[360px] rounded-2xl overflow-hidden border border-border bg-white shadow-sm">
                 <img
@@ -93,7 +150,7 @@ export default function HowItWorksSection({ onOpenIntroModal }) {
                   key={st.number}
                   type="button"
                   onClick={() => setActiveStep(idx)}
-                  className={`w-full text-left p-6 rounded-xl transition-all duration-200 border cursor-pointer flex items-start gap-5 ${
+                  className={`hero-animate w-full text-left p-6 rounded-xl transition-all duration-200 border cursor-pointer flex items-start gap-5 ${
                     isSelected
                       ? "bg-white border-border border-l-4 border-l-amber shadow-sm"
                       : "bg-transparent border-transparent hover:bg-white/60"
